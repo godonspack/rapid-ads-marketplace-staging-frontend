@@ -929,6 +929,13 @@ main[hidden] {
       <div id="marketWalletSummary" class="email-description">Open your advertiser account to load your dashboard.</div>
       <p class="email-description">FaucetPay deposits are not yet available while Merchant API access is pending. Campaigns cannot be funded or submitted for review until deposits are enabled.</p>
       <div id="marketCampaignList"></div>
+      <section id="marketCampaignDetails" class="email-card" style="display:none;margin:14px 0;background:#101a2b" aria-live="polite">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <h3 style="margin:0">Campaign details</h3>
+          <button class="secondary-button" id="marketCampaignDetailsClose" type="button">← BACK TO CAMPAIGNS</button>
+        </div>
+        <div id="marketCampaignDetailsContent" style="margin-top:12px"></div>
+      </section>
       <button class="secondary-button" id="marketRefreshButton" type="button">↻ REFRESH MARKETPLACE</button>
     </section>
     <section class="email-card" style="margin-top:16px">
@@ -2859,12 +2866,44 @@ function updateMarketType() {
   marketDurationWrap.hidden = !timed;
   marketDisclosureWrap.hidden = !timed;
 }
+let marketplaceCampaigns = [];
+function showMarketplaceCampaignDetails(campaignId) {
+  const campaign = marketplaceCampaigns.find(item => String(item.id) === String(campaignId));
+  if (!campaign) return;
+  const panel = document.getElementById("marketCampaignDetails");
+  const content = document.getElementById("marketCampaignDetailsContent");
+  const safeUrl = (() => {
+    try { const url = new URL(String(campaign.telegram_url || "")); return url.protocol === "https:" && (url.hostname === "t.me" || url.hostname.endsWith(".t.me")) ? url.href : ""; }
+    catch { return ""; }
+  })();
+  const row = (label, value) => `<div class="detail">${marketEscape(label)}<strong>${marketEscape(value ?? "—")}</strong></div>`;
+  content.innerHTML = `<h3>${marketEscape(campaign.title)}</h3>
+    <div class="network-details">
+      ${row("Category", campaign.campaign_type)}
+      ${row("Status", campaign.status)}
+      ${row("Completion target", `${Number(campaign.max_completions || 0)} completions`)}
+      ${row("Campaign budget", marketUsd(campaign.budget_units))}
+      ${row("User reward", marketUsd(campaign.reward_units))}
+      ${row("Required task time", campaign.duration_seconds == null ? "Not applicable" : `${Number(campaign.duration_seconds)} seconds`)}
+      ${row("Campaign ID", campaign.id)}
+      ${row("Created", campaign.created_at ? new Date(Number(campaign.created_at) * 1000).toLocaleString() : "—")}
+    </div>
+    <h4 style="margin:14px 0 6px">Description / task instructions</h4>
+    <p class="email-description" style="white-space:pre-wrap">${marketEscape(campaign.description || "No description provided.")}</p>
+    <h4 style="margin:14px 0 6px">Telegram destination</h4>
+    <p class="email-description" style="overflow-wrap:anywhere">${marketEscape(campaign.telegram_url || "—")}</p>
+    ${safeUrl ? `<a class="secondary-button" style="display:inline-block;text-decoration:none;text-align:center" href="${marketEscape(safeUrl)}" target="_blank" rel="noopener noreferrer">OPEN TELEGRAM LINK ↗</a>` : ""}
+    ${campaign.review_note ? `<h4 style="margin:14px 0 6px">Review note</h4><p class="email-description" style="white-space:pre-wrap">${marketEscape(campaign.review_note)}</p>` : ""}`;
+  panel.style.display = "block";
+  panel.scrollIntoView?.({behavior:"smooth",block:"nearest"});
+}
 function renderMarketplaceDashboard(data) {
   const wallet = data.wallet || {};
   document.getElementById("marketWalletSummary").innerHTML = `<div class="network-details"><div class="detail">Available balance<strong>${marketUsd(wallet.available_units)}</strong></div><div class="detail">Reserved balance<strong>${marketUsd(wallet.reserved_units)}</strong></div></div>`;
   const list = document.getElementById("marketCampaignList");
-  const campaigns = data.campaigns || [];
-  list.innerHTML = campaigns.length ? campaigns.map(c => `<div style="padding:12px 0;border-top:1px solid rgba(255,255,255,.1)"><strong>${marketEscape(c.title)}</strong><div class="email-description">${marketEscape(c.campaign_type)} · ${Number(c.max_completions)} completions · ${marketUsd(c.budget_units)} · <b>${marketEscape(c.status)}</b></div>${c.review_note ? `<div class="email-description">Review note: ${marketEscape(c.review_note)}</div>` : ""}</div>`).join("") : `<p class="email-description">No campaigns yet.</p>`;
+  marketplaceCampaigns = Array.isArray(data.campaigns) ? data.campaigns : [];
+  document.getElementById("marketCampaignDetails").style.display = "none";
+  list.innerHTML = marketplaceCampaigns.length ? marketplaceCampaigns.map(c => `<div style="padding:12px 0;border-top:1px solid rgba(255,255,255,.1)"><strong>${marketEscape(c.title)}</strong><div class="email-description">${marketEscape(c.campaign_type)} · ${Number(c.max_completions)} completions · ${marketUsd(c.budget_units)} · <b>${marketEscape(c.status)}</b></div>${c.review_note ? `<div class="email-description">Review note: ${marketEscape(c.review_note)}</div>` : ""}<button class="secondary-button market-campaign-open" type="button" data-campaign-id="${marketEscape(c.id)}" style="margin-top:8px;width:100%">VIEW CAMPAIGN DETAILS</button></div>`).join("") : `<p class="email-description">No campaigns yet.</p>`;
 }
 async function loadMarketplaceDashboard() {
   const status = document.getElementById("marketAccountStatus");
@@ -2905,6 +2944,13 @@ document.getElementById("marketCampaignForm")?.addEventListener("submit", async 
     event.target.reset(); updateMarketType(); updateMarketPricing(); await loadMarketplaceDashboard();
   } catch (error) { status.textContent = error.message; }
   finally { button.disabled = false; }
+});
+document.getElementById("marketCampaignList")?.addEventListener("click", event => {
+  const button = event.target.closest("button.market-campaign-open");
+  if (button) showMarketplaceCampaignDetails(button.dataset.campaignId);
+});
+document.getElementById("marketCampaignDetailsClose")?.addEventListener("click", () => {
+  document.getElementById("marketCampaignDetails").style.display = "none";
 });
 document.getElementById("marketRefreshButton")?.addEventListener("click", loadMarketplaceDashboard);
 </script>
