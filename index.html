@@ -921,7 +921,7 @@ main[hidden] {
         <div class="detail">Minimum completions<strong>100</strong></div>
         <div class="detail">Minimum budget<strong>$0.20 USDT</strong></div>
       </div>
-      <p class="email-description">Campaign budget is calculated automatically: number of completions × $0.002.</p>
+      <p class="email-description">Campaign budget = completions × 0.002 USDT. BOT and MINI_APP campaigns also add 0.01 USDT for each task-duration second above 30 seconds (once per campaign).</p>
     </section>
     <section class="email-card">
       <div class="network-top"><div class="network-icon">🏢</div><div class="network-info"><h3>Advertiser account</h3><p>Register or refresh your marketplace account</p></div><div class="badge">ADVERTISER</div></div>
@@ -944,7 +944,7 @@ main[hidden] {
         <input class="email-input" id="marketTitle" maxlength="100" placeholder="Campaign title" required>
         <textarea class="email-input" id="marketDescription" maxlength="2000" rows="4" placeholder="Task instructions and campaign description" required></textarea>
         <input class="email-input" id="marketTelegramUrl" type="url" placeholder="https://t.me/your_bot_or_channel" required>
-        <div id="marketDurationWrap"><label class="email-description" for="marketDuration">Required task time (30–300 seconds)</label><input class="email-input" id="marketDuration" type="number" min="30" max="300" value="60"></div>
+        <div id="marketDurationWrap"><label class="email-description" for="marketDuration">Required task time (30–300 seconds)</label><input class="email-input" id="marketDuration" type="number" min="30" max="300" value="30"><p class="email-description">For BOT and MINI_APP campaigns, each second above 30 seconds adds 0.01 USDT to the total campaign budget.</p></div>
         <label class="email-description" for="marketCompletions">Number of completions (minimum 100)</label>
         <input class="email-input" id="marketCompletions" type="number" min="100" max="100000" step="1" value="100" required>
         <div class="network-details"><div class="detail">Estimated campaign budget<strong id="marketBudget">0.20000000 USDT</strong></div><div class="detail">Your task reward<strong>0.001 USDT / completion</strong></div></div>
@@ -2859,7 +2859,10 @@ async function marketplacePost(path, payload={}) {
 }
 function updateMarketPricing() {
   const count = Math.max(0, Number(marketCompletions.value || 0));
-  marketBudget.textContent = (count * 0.002).toFixed(8) + " USDT";
+  const timed = marketType.value === "BOT" || marketType.value === "MINI_APP";
+  const duration = timed ? Math.min(300, Math.max(30, Number(document.getElementById("marketDuration").value || 30))) : 30;
+  const surcharge = timed ? (duration - 30) * 0.01 : 0;
+  marketBudget.textContent = (count * 0.002 + surcharge).toFixed(8) + " USDT";
 }
 function updateMarketType() {
   const timed = marketType.value === "BOT" || marketType.value === "MINI_APP";
@@ -2885,8 +2888,9 @@ async function loadMarketplaceDashboard() {
 }
 marketNavButton?.addEventListener("click", () => showAppSection("marketplace"));
 document.getElementById("marketplaceBackButton")?.addEventListener("click", () => showAppSection("earn"));
-marketType?.addEventListener("change", updateMarketType);
+marketType?.addEventListener("change", () => { updateMarketType(); updateMarketPricing(); });
 marketCompletions?.addEventListener("input", updateMarketPricing);
+document.getElementById("marketDuration")?.addEventListener("input", updateMarketPricing);
 updateMarketType(); updateMarketPricing();
 document.getElementById("marketRegisterButton")?.addEventListener("click", async () => {
   const button = document.getElementById("marketRegisterButton"), status = document.getElementById("marketAccountStatus");
@@ -2932,7 +2936,7 @@ document.getElementById("marketCampaignList")?.addEventListener("click", async e
     document.getElementById("marketTitle").value = campaign.title || "";
     document.getElementById("marketDescription").value = campaign.description || "";
     document.getElementById("marketTelegramUrl").value = campaign.telegram_url || "";
-    document.getElementById("marketDuration").value = campaign.duration_seconds || 60;
+    document.getElementById("marketDuration").value = campaign.duration_seconds || 30;
     marketCompletions.value = campaign.max_completions;
     document.getElementById("marketDisclosureAccepted").checked = Number(campaign.disclosure_accepted) === 1;
     updateMarketType(); updateMarketPricing();
