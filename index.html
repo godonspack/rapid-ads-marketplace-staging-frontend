@@ -924,6 +924,13 @@ main[hidden] {
       <button class="main-button" id="marketRegisterButton" type="button">OPEN ADVERTISER ACCOUNT</button>
       <div id="marketAccountStatus" class="form-status" role="status">Register to view your advertiser dashboard.</div>
     </section>
+    <section class="history-card" style="margin-top:16px">
+      <h3>Advertiser wallet & campaigns</h3>
+      <div id="marketWalletSummary" class="email-description">Open your advertiser account to load your dashboard.</div>
+      <p class="email-description">FaucetPay deposits are not yet available while Merchant API access is pending. Campaigns cannot be funded or submitted for review until deposits are enabled.</p>
+      <div id="marketCampaignList"></div>
+      <button class="secondary-button" id="marketRefreshButton" type="button">↻ REFRESH MARKETPLACE</button>
+    </section>
     <section class="email-card" style="margin-top:16px">
       <div class="network-top"><div class="network-icon">📝</div><div class="network-info"><h3>Create a campaign</h3><p>Campaigns are reviewed before publication</p></div><div class="badge">NEW CAMPAIGN</div></div>
       <form id="marketCampaignForm">
@@ -944,13 +951,6 @@ main[hidden] {
         <button class="main-button" id="marketCreateButton" type="submit">CREATE CAMPAIGN DRAFT</button>
       </form>
       <div id="marketCampaignStatus" class="form-status" role="status">Complete the form to create a campaign draft.</div>
-    </section>
-    <section class="history-card" style="margin-top:16px">
-      <h3>Advertiser wallet & campaigns</h3>
-      <div id="marketWalletSummary" class="email-description">Open your advertiser account to load your dashboard.</div>
-      <p class="email-description">FaucetPay deposits are not yet available while Merchant API access is pending. Campaigns cannot be funded or submitted for review until deposits are enabled.</p>
-      <div id="marketCampaignList"></div>
-      <button class="secondary-button" id="marketRefreshButton" type="button">↻ REFRESH MARKETPLACE</button>
     </section>
   </main>
 </div>
@@ -1039,7 +1039,6 @@ if (insideTelegram) {
 
 /* API ENDPOINTS */
 const API_BASE = "https://api.rapidads.name.ng";
-const STAGING_API_BASE = "https://rapid-ads-marketplace-staging.godwinjohn451.workers.dev";
 
 async function rapidAdsFetch(url, options = {}) {
   const requestOptions = { ...options };
@@ -1060,7 +1059,7 @@ async function rapidAdsFetch(url, options = {}) {
 
   return fetch(url, requestOptions);
 }
-const FAUCETPAY_EMAIL_API = STAGING_API_BASE + "/faucetpay-email";
+const FAUCETPAY_EMAIL_API = API_BASE + "/faucetpay-email";
 const TURNSTILE_SITE_KEY = "0x4AAAAAAG1jIEU2dWcDUSEG";
 const MONETAG_REGISTER_API = API_BASE + "/monetag-register";
 const MONETAG_COOLDOWN_API = API_BASE + "/monetag-cooldown-start";
@@ -1068,6 +1067,7 @@ const MONETAG_POPUP_PREPARE_API = API_BASE + "/monetag-popup-prepare";
 const PAYMENT_HISTORY_API = API_BASE + "/payment-history";
 const REFERRAL_DASHBOARD_API = API_BASE + "/referral-dashboard";
 const PAYMENT_STATUS_API = API_BASE + "/payment-status";
+const STAGING_API_BASE = "https://rapid-ads-marketplace-staging.godwinjohn451.workers.dev";
 const CHANNEL_MEMBERSHIP_API = STAGING_API_BASE + "/channel-membership";
 const CHANNEL_URL = "https://t.me/rapidads_channel";
 
