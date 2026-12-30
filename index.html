@@ -1,0 +1,2918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d16">
+<title>Rapid Ads</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<script src="https://libtl.com/sdk.js" data-zone="12109194" data-sdk="show_12109194"></script>
+
+<script src="https://ads.litebits.io/sdk/v1.js"></script>
+
+<style>
+:root {
+  --bg:#080d16;--card:#111a28;--card2:#162235;
+  --text:#f3f7ff;--muted:#8c9bb0;--green:#21e6a1;
+  --border:rgba(255,255,255,.08);--gold:#f5c76b;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:radial-gradient(circle at top right,#142d35 0,transparent 35%),var(--bg);
+  color:var(--text);font-family:Arial,sans-serif;min-height:100vh
+}
+.container{width:100%;max-width:520px;margin:auto;padding:18px 16px 40px}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{
+  width:43px;height:43px;border-radius:14px;display:flex;align-items:center;
+  justify-content:center;background:linear-gradient(135deg,#21e6a1,#078f78);
+  color:#06130f;font-size:22px;font-weight:bold
+}
+.brand-name{font-size:19px;font-weight:800;letter-spacing:.3px}
+.brand-sub{color:var(--muted);font-size:11px;margin-top:3px}
+.status{
+  background:rgba(33,230,161,.10);border:1px solid rgba(33,230,161,.22);
+  color:var(--green);padding:7px 10px;border-radius:20px;font-size:11px
+}
+.hero{
+  background:linear-gradient(135deg,rgba(33,230,161,.17),rgba(12,35,48,.8)),var(--card);
+  border:1px solid rgba(33,230,161,.18);border-radius:22px;
+  padding:23px 20px;margin-bottom:22px;position:relative;overflow:hidden
+}
+.hero:after{content:"⚡";position:absolute;right:15px;top:20px;font-size:55px;opacity:.12}
+.hero-label{color:var(--green);font-size:12px;font-weight:bold;text-transform:uppercase;letter-spacing:1px}
+.hero h1{font-size:25px;line-height:1.25;margin:12px 0 9px;max-width:290px}
+.hero p{color:#b2c3d0;font-size:13px;line-height:1.6;margin:0;max-width:300px}
+.section-title{display:flex;align-items:center;justify-content:space-between;margin:25px 2px 13px}
+.section-title h2{font-size:17px;margin:0}
+.section-title span{color:var(--muted);font-size:11px}
+.network-card,.email-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:19px;padding:17px;margin-bottom:13px
+}
+.network-top{display:flex;align-items:center;gap:13px}
+.network-icon{
+  width:47px;height:47px;border-radius:14px;background:var(--card2);
+  display:flex;align-items:center;justify-content:center;font-size:23px;flex-shrink:0
+}
+.network-info{flex:1;min-width:0}
+.network-info h3{font-size:15px;margin:0 0 5px}
+.network-info p{color:var(--muted);font-size:11px;margin:0;line-height:1.5}
+.badge{
+  color:var(--green);background:rgba(33,230,161,.10);
+  border:1px solid rgba(33,230,161,.18);padding:5px 8px;
+  border-radius:20px;font-size:10px;white-space:nowrap
+}
+.network-details{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--border);margin-top:15px;padding-top:13px}
+.detail{color:var(--muted);font-size:10px}
+.detail strong{display:block;color:var(--text);font-size:13px;margin-top:5px}
+.main-button{
+  width:100%;border:0;border-radius:12px;padding:14px;margin-top:15px;
+  background:linear-gradient(135deg,#21e6a1,#0ebc91);color:#04140f;
+  font-weight:800;font-size:14px;cursor:pointer
+}
+.main-button:disabled{background:#293747;color:#8392a5;cursor:not-allowed}
+.secondary-button{
+  width:100%;border:1px solid var(--border);background:var(--card2);
+  color:var(--text);border-radius:12px;padding:13px;margin-top:12px;font-weight:bold;cursor:pointer
+}
+.email-description{color:var(--muted);font-size:12px;line-height:1.6;margin:10px 0 15px}
+  .referral-box{
+  background:rgba(33,230,161,.07);
+  border:1px solid rgba(33,230,161,.20);
+  border-radius:14px;
+  padding:15px;
+  margin:15px 0;
+}
+
+.referral-box h3{
+  font-size:14px;
+  margin:0 0 8px;
+  color:var(--green);
+}
+
+.referral-box p{
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.6;
+  margin:0 0 12px;
+}
+
+.referral-button{
+  display:block;
+  width:100%;
+  padding:13px;
+  border-radius:11px;
+  background:linear-gradient(135deg,#21e6a1,#0ebc91);
+  color:#04140f;
+  text-decoration:none;
+  text-align:center;
+  font-size:13px;
+  font-weight:800;
+}
+.email-input{
+  width:100%;padding:14px;border-radius:11px;border:1px solid var(--border);
+  background:var(--card2);color:var(--text);font-size:15px;outline:none
+}
+.email-input:focus{border-color:var(--green)}
+.email-input::placeholder{color:#78889d}
+.form-status{font-size:12px;line-height:1.6;margin-top:12px;overflow-wrap:anywhere}
+.form-status.success{color:var(--green)}
+.form-status.error{color:#ff8585}
+.form-status.blocked{
+  color:#ffb2a9;background:rgba(255,80,80,.09);
+  border:1px solid rgba(255,100,100,.25);
+  padding:13px;border-radius:11px
+}
+.notice{
+  background:rgba(245,199,107,.07);border:1px solid rgba(245,199,107,.15);
+  color:#d9c18d;border-radius:13px;padding:13px;font-size:11px;
+  line-height:1.6;margin-top:15px
+}
+.history-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:19px;text-align:center}
+.history-icon{font-size:28px;margin-bottom:8px}
+.history-card h3{font-size:14px;margin:5px 0}
+.history-card p{color:var(--muted);font-size:11px;line-height:1.6;margin:7px 0 0}
+.history-item {
+  text-align:left;background:var(--card2);border:1px solid var(--border);
+  border-radius:12px;padding:12px;margin-top:10px;font-size:11px;
+  line-height:1.7;overflow-wrap:anywhere
+}
+.history-item strong{
+  display:block;color:var(--green);font-size:14px;margin-bottom:4px
+}
+.footer{text-align:center;color:#607086;font-size:10px;margin-top:30px}
+.toast{
+  position:fixed;bottom:25px;left:50%;transform:translateX(-50%);
+  background:#1d2a39;border:1px solid var(--border);color:white;
+  padding:12px 18px;border-radius:12px;font-size:12px;display:none;
+  z-index:1000;width:max-content;max-width:90%;text-align:center
+}
+
+
+/* PAYMENT SUCCESS POPUP */
+.payment-success-overlay{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:999999;
+  background:rgba(0,0,0,.80);
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+}
+
+.payment-success-box{
+  width:100%;
+  max-width:360px;
+  background:#ffffff;
+  color:#17202a;
+  border-radius:22px;
+  padding:30px 22px;
+  text-align:center;
+  box-shadow:0 15px 50px rgba(0,0,0,.35);
+  animation:paymentSuccessPop .3s ease-out;
+}
+
+.payment-success-icon{
+  font-size:65px;
+  margin-bottom:12px;
+}
+
+.payment-success-box h2{
+  font-size:25px;
+  font-weight:800;
+  margin:8px 0 14px;
+  color:#16a34a;
+}
+
+.payment-success-box p{
+  font-size:19px;
+  line-height:1.6;
+  font-weight:600;
+  margin:0 0 25px;
+  overflow-wrap:anywhere;
+}
+
+#paymentSuccessOkay{
+  width:100%;
+  padding:15px;
+  border:0;
+  border-radius:12px;
+  background:#16a34a;
+  color:white;
+  font-size:18px;
+  font-weight:800;
+  cursor:pointer;
+}
+
+#paymentSuccessOkay:active{
+  transform:scale(.97);
+}
+
+@keyframes paymentSuccessPop{
+  from{
+    opacity:0;
+    transform:scale(.8);
+  }
+  to{
+    opacity:1;
+    transform:scale(1);
+  }
+}
+
+  /* MAIN APP NAVIGATION */
+.main-navigation {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 7px;
+  background: #101a2b;
+  border: 1px solid rgba(255,255,255,.10);
+  border-radius: 16px;
+}
+
+.main-navigation[hidden] {
+  display: none !important;
+}
+
+.nav-button {
+  border: 1px solid transparent;
+  border-radius: 12px;
+  padding: 15px 8px;
+  background: #1a2639;
+  color: #b8c5d8;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: .5px;
+  cursor: pointer;
+  transition: background .2s ease, box-shadow .2s ease;
+}
+
+/* EARN — ELECTRIC BLUE */
+#earnNavButton {
+  background: linear-gradient(135deg,#164eaa,#2563eb);
+  border-color: rgba(96,165,250,.5);
+  color: #ffffff;
+}
+
+/* REFERRALS — VIVID PURPLE */
+#referralNavButton {
+  background: linear-gradient(135deg,#6d28d9,#9333ea);
+  border-color: rgba(192,132,252,.5);
+  color: #ffffff;
+}
+
+/* ACTIVE EARN */
+#earnNavButton.active {
+  background: linear-gradient(135deg,#2563eb,#38bdf8);
+  border-color: #7dd3fc;
+  box-shadow: 0 0 13px rgba(37,99,235,.55);
+  color: #ffffff;
+}
+
+/* ACTIVE REFERRALS */
+#referralNavButton.active {
+  background: linear-gradient(135deg,#9333ea,#c084fc);
+  border-color: #e9d5ff;
+  box-shadow: 0 0 13px rgba(147,51,234,.55);
+  color: #ffffff;
+}
+
+main[hidden] {
+  display: none !important;
+}
+
+#channelGateScreen[hidden] {
+  display: none !important;
+}
+  /* EXTERNAL BROWSER LANDING SCREEN */
+#telegramLanding {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999999;
+  background:
+    radial-gradient(circle at top right,#142d35 0,transparent 40%),
+    #080d16;
+  color: #f3f7ff;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  text-align: center;
+}
+
+#telegramLanding.active {
+  display: flex;
+}
+
+.telegram-landing-card {
+  width: 100%;
+  max-width: 390px;
+  background: #111a28;
+  border: 1px solid rgba(33,230,161,.2);
+  border-radius: 23px;
+  padding: 30px 22px;
+}
+
+.telegram-landing-logo {
+  width: 65px;
+  height: 65px;
+  border-radius: 19px;
+  margin: 0 auto 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg,#21e6a1,#078f78);
+  color: #06130f;
+  font-size: 32px;
+  font-weight: 900;
+}
+
+.telegram-landing-card h1 {
+  font-size: 25px;
+  margin: 0 0 12px;
+}
+
+.telegram-landing-card p {
+  color: #8c9bb0;
+  font-size: 13px;
+  line-height: 1.7;
+  margin-bottom: 22px;
+}
+
+.telegram-open-button {
+  display: block;
+  width: 100%;
+  padding: 16px;
+  border-radius: 12px;
+  background: linear-gradient(135deg,#21e6a1,#0ebc91);
+  color: #04140f;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.telegram-landing-note {
+  color: #78889d;
+  font-size: 11px;
+  line-height: 1.6;
+  margin-top: 17px;
+  }
+  /* =================================
+   RAPID ADS UNIQUE NETWORK COLOURS
+================================= */
+
+/* Monetag Interstitial — Midnight Blue */
+.network-card--interstitial {
+  background: linear-gradient(
+    145deg,
+    #142d55 0%,
+    #101b32 55%,
+    #111827 100%
+  );
+  border: 1px solid rgba(59, 130, 246, 0.4);
+}
+
+/* Monetag Popup — Royal Purple */
+.network-card--popup {
+  background: linear-gradient(
+    145deg,
+    #38205e 0%,
+    #211735 55%,
+    #171426 100%
+  );
+  border: 1px solid rgba(168, 85, 247, 0.4);
+}
+
+/* LiteBits — Emerald Green */
+.network-card--litebits {
+  background: linear-gradient(
+    145deg,
+    #104b42 0%,
+    #12342f 55%,
+    #102521 100%
+  );
+  border: 1px solid rgba(20, 184, 166, 0.4);
+  }
+
+/* HIGHPAY ADS RESPONSIVE BANNER */
+.highpay-banner-card {
+  width: 100%;
+  margin: 0 0 20px;
+  padding: 12px;
+  overflow: hidden;
+  background: rgba(17,26,40,.72);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.highpay-banner-label {
+  margin: 0 0 10px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+}
+.highpay-banner-slot {
+  width: 100%;
+  max-width: 300px;
+  min-height: 250px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  overflow: hidden;
+}
+#highpay-ad-RAPIDADS-NAME-NG_RAPID-ADS-EARN-DASHBOARD-BANNER_300X250 {
+  width: 100%;
+  max-width: 300px;
+  min-height: 250px;
+}
+.highpay-banner-slot--468x60 {
+  max-width: 468px;
+  min-height: 60px;
+}
+#highpay-ad-RAPIDADS-NAME-NG_RAPID-ADS-EARN-DASHBOARD-BANNER-46860_468X60 {
+  width: 100%;
+  max-width: 468px;
+  min-height: 60px;
+}
+
+</style>
+</head>
+
+<body>
+  <div id="telegramLanding">
+  <div class="telegram-landing-card">
+
+    <div class="telegram-landing-logo">R</div>
+
+    <h1>RAPID ADS 🚀</h1>
+
+    <p>
+      Welcome to Rapid Ads! Open our Telegram Mini App
+      to watch eligible advertisements and claim your
+      verified FaucetPay rewards.
+    </p>
+
+    <a
+      class="telegram-open-button"
+      href="https://t.me/rapidads_bot?startapp"
+      id="openRapidAdsTelegram"
+    >
+      ✈️ OPEN RAPID ADS IN TELEGRAM
+    </a>
+
+    <div class="telegram-landing-note">
+      Rapid Ads works inside Telegram. Tap the button above
+      to continue.
+    </div>
+
+  </div>
+  </div>
+<div class="container">
+<header class="header">
+  <div class="brand">
+    <div class="logo">R</div>
+    <div>
+      <div class="brand-name">RAPID ADS</div>
+      <div class="brand-sub">Your automated earning platform</div>
+    </div>
+  </div>
+  <div class="status">● ONLINE</div>
+</header>
+<section id="adminRecoveryPanel" style="display:none;margin:18px 0;padding:18px;background:#101d25;border:1px solid #21e6a1;border-radius:16px">
+<h2 style="color:#21e6a1">Admin Device Recovery</h2>
+<p>Private administrator recovery tool.</p>
+<label>Test account Telegram ID</label>
+<input id="adminRecoveryTarget" type="text" inputmode="numeric" autocomplete="off" value="8312477202" maxlength="20" pattern="[1-9][0-9]{0,19}" required>
+<label>Recovery reason</label>
+<textarea id="adminRecoveryReason" maxlength="500" rows="3" placeholder="Enter recovery reason"></textarea>
+<button id="adminRecoverySubmit" type="button">REVIEW AND RESET TEST ACCOUNT</button>
+<p id="adminRecoveryStatus" role="status"></p>
+</section>
+
+<section id="adminDashboardPanel" style="display:none;margin:18px 0;padding:18px;background:#101d25;border:1px solid #21e6a1;border-radius:16px;color:#e8f4f0">
+  <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
+    <h2 style="color:#21e6a1;margin:0">Rapid Ads Admin Control Center 🚀</h2>
+    <button id="adminDashboardToggle" type="button" class="secondary-button">OPEN DASHBOARD</button>
+  </div>
+  <div id="adminDashboardContent" hidden>
+    <p style="color:#a9c1b8">Private, read-only monitoring. Monetag is the only advertising revenue source included.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0">
+      <button id="adminDashboardRefresh" type="button" class="main-button">REFRESH DATA</button>
+      <label class="secondary-button" for="monetagCsvFile" style="display:inline-flex;align-items:center;cursor:pointer">IMPORT MONETAG CSV</label>
+      <input id="monetagCsvFile" type="file" hidden>
+    </div>
+    <p id="adminDashboardStatus" role="status" aria-live="polite">Dashboard has not been loaded.</p>
+    <div id="adminDashboardData"></div>
+  </div>
+</section>
+
+  <nav class="main-navigation" id="mainNavigation" hidden>
+  <button
+    class="nav-button active"
+    id="earnNavButton"
+    type="button"
+  >
+    📺 EARN
+  </button>
+
+  <button
+    class="nav-button"
+    id="referralNavButton"
+    type="button"
+  >
+    🤝 REFERRALS
+  </button>
+  <button class="nav-button" id="marketplaceNavButton" type="button" style="background:linear-gradient(135deg,#087f5b,#21a179);color:#fff">
+    📣 MARKETPLACE
+  </button>
+  </nav>
+
+<main id="channelGateScreen" hidden>
+  <section class="hero">
+    <div class="hero-label">Welcome to Rapid Ads</div>
+    <h1>Join Our Telegram Channel 🚀</h1>
+    <p>
+      Before accessing Rapid Ads, please join our official Telegram
+      channel. This is a one-time verification.
+    </p>
+  </section>
+
+  <section class="email-card">
+    <div class="network-top">
+      <div class="network-icon">📢</div>
+      <div class="network-info">
+        <h3>Rapid Ads Official Channel</h3>
+        <p>@rapidads_channel</p>
+      </div>
+      <div class="badge">REQUIRED</div>
+    </div>
+
+    <p class="email-description">
+      Join our official channel to receive Rapid Ads announcements
+      and updates. After joining, return here and verify your membership.
+    </p>
+
+    <button class="main-button" id="joinChannelButton" type="button">
+      JOIN RAPID ADS CHANNEL
+    </button>
+    <button class="secondary-button" id="verifyChannelButton" type="button">
+      VERIFY MEMBERSHIP
+    </button>
+    <div id="channelStatus" class="form-status" aria-live="polite">
+      Checking your channel membership...
+    </div>
+  </section>
+</main>
+
+<main id="registrationScreen">
+  <section class="hero">
+    <div class="hero-label">Welcome to Rapid Ads</div>
+    <h1>Watch Ads.<br>Earn Rewards.</h1>
+    <p>Get Paid instantly to your FAUCETPAY ACCOUNT 🎁.</p>
+  </section>
+
+  <div class="section-title">
+    <h2>FaucetPay Account</h2>
+    <span>Required</span>
+  </div>
+
+  <section class="email-card">
+    <div class="network-top">
+      <div class="network-icon">📧</div>
+      <div class="network-info">
+        <h3>Register FaucetPay Email</h3>
+        <p>Link your FaucetPay account</p>
+      </div>
+      <div class="badge">ACCOUNT</div>
+    </div>
+
+    <p class="email-description">
+      Enter your FAUCETPAY email address.
+      You must enter your FaucetPay email address each time you close and open Rapid Ads. 
+    </p>
+
+    <div class="referral-box">
+  <h3>Don't have a FaucetPay account yet?</h3>
+
+  <p>
+    Create your free FaucetPay account using the link below.
+  </p>
+
+  <a
+    class="referral-button"
+    href="https://faucetpay.io/r/4997145"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    🟢 CREATE A FAUCETPAY ACCOUNT
+  </a>
+    </div>
+
+    <form id="faucetpayForm">
+      <input class="email-input" id="faucetpayEmail" type="email"
+        placeholder="Enter your FaucetPay email" maxlength="254"
+        autocomplete="email" required>
+      <button class="main-button" id="registerEmailButton" type="submit">
+        CONTINUE TO EARN
+      </button>
+      <div id="turnstileContainer" hidden>
+  <div id="turnstileWidget"></div>
+  <div id="turnstileStatus" class="form-status" aria-live="polite"></div>
+      </div>
+    </form>
+
+    <div id="emailStatus" class="form-status" aria-live="polite">
+      Your FaucetPay email has not been entered in this session.
+    </div>
+  </section>
+</main>
+
+<section class="hero" id="earnHero" hidden>
+  <div class="hero-label">Your earning dashboard</div>
+  <h1>Claim USDT Rewards 🚀</h1>
+  <p>📺 Watch available advertisements and Get Paid instantly to your FAUCETPAY ACCOUNT 🎁.</p>
+</section>
+
+<nav class="main-navigation" id="mainNavigation" hidden>
+  <button
+    class="nav-button active"
+    id="earnNavButton"
+    type="button"
+  >
+    📺 EARN
+  </button>
+
+  <button
+    class="nav-button"
+    id="referralNavButton"
+    type="button"
+  >
+    🤝 REFERRALS
+  </button>
+</nav>
+
+<main id="earnScreen" hidden>
+
+  <!-- DAILY BONUS -->
+<section class="network-card">
+  <div class="network-top">
+    <div class="network-icon">🎁</div>
+    <div class="network-info">
+      <h3>Daily Bonus</h3>
+      <p>Claim your daily reward through our Telegram bot.</p>
+    </div>
+    <div class="badge">DAILY</div>
+  </div>
+
+  <div class="network-details">
+    <div class="detail">Reward<strong>0.0002 USDT</strong></div>
+    <div class="detail">Frequency<strong>Once per day</strong></div>
+    <div class="detail">Payment<strong>FaucetPay</strong></div>
+  </div>
+
+  <button class="main-button" id="dailyBonusButton" type="button">
+    🎁 OPEN DAILY BONUS
+  </button>
+
+  <div id="dailyBonusStatus"
+       class="detail"
+       style="margin-top:12px;text-align:center;"
+       aria-live="polite">
+    Open the bot to access your Daily Bonus.
+  </div>
+</section>
+
+  <!-- HIGHPAY ADS 468x60 BANNER -->
+  <section class="highpay-banner-card" aria-label="Advertisement">
+    <div class="highpay-banner-label">Advertisement</div>
+    <div class="highpay-banner-slot highpay-banner-slot--468x60">
+      <div
+        id="highpay-ad-RAPIDADS-NAME-NG_RAPID-ADS-EARN-DASHBOARD-BANNER-46860_468X60"
+        data-hpa-size="468x60"
+        style="min-height:60px"
+      ></div>
+    </div>
+  </section>
+
+  <div class="section-title">
+    <h2>Available Claims</h2>
+    <span>Monetag</span>
+  </div>
+
+  <!-- INTERSTITIAL CLAIM -->
+  <section class="network-card network-card--interstitial">
+    <div class="network-top">
+      <div class="network-icon">📺</div>
+      <div class="network-info">
+        <h3>Claim 0.0003 USDT</h3>
+        <p>Watch the full Interstitial advertisement</p>
+      </div>
+      <div class="badge">0.0003 USDT</div>
+    </div>
+
+    <div class="network-details">
+      <div class="detail">Reward<strong>0.0003 USDT</strong></div>
+      <div class="detail">Cooldown<strong>2 minutes</strong></div>
+      <div class="detail">Daily progress<strong id="monetagDailyTarget">0/100 claims</strong></div>
+    </div>
+
+    <button class="main-button" id="monetagWatchButton">
+      CLAIM 0.0003 USDT
+    </button>
+
+    <div id="monetagStatus" class="detail" style="margin-top:12px;text-align:center;" aria-live="polite">
+      Checking claim availability...
+    </div>
+  </section>
+
+  <!-- POPUP CLAIM -->
+  <section class="network-card network-card--popup">
+    <div class="network-top">
+      <div class="network-icon">🪟</div>
+      <div class="network-info">
+        <h3>Claim 0.0002 USDT</h3>
+        <p>Watch the full Popup advertisement</p>
+      </div>
+      <div class="badge">0.0002 USDT</div>
+    </div>
+
+    <div class="network-details">
+      <div class="detail">Reward<strong>0.0002 USDT</strong></div>
+      <div class="detail">Cooldown<strong>2 minutes</strong></div>
+      <div class="detail">Daily progress<strong id="popupDailyTarget">0/50 claims</strong></div>
+    </div>
+
+    <button class="main-button" id="popupWatchButton" disabled>
+      PREPARING CLAIM...
+    </button>
+
+    <div id="popupStatus" class="detail" style="margin-top:12px;text-align:center;" aria-live="polite">
+      Preparing your Popup claim...
+    </div>
+  </section>
+
+  <!-- LITEBITS REWARDED ADS -->
+<section class="network-card network-card--litebits">
+  <div class="network-top">
+    <div class="network-icon">🎁</div>
+    <div class="network-info">
+      <h3>LiteBits Rewarded Ads</h3>
+      <p>Watch verified advertisements and qualify for a USDT reward.</p>
+    </div>
+    <div class="badge">ACTIVE</div>
+  </div>
+
+  <div class="network-details">
+    <div class="detail">Reward<strong>0.0001 USDT</strong></div>
+    <div class="detail">Minimum view<strong>8 seconds</strong></div>
+    <div class="detail">Daily limit<strong>20 views</strong></div>
+  </div>
+
+  <button class="main-button" id="litebitsWatchButton" type="button">
+    WATCH LITEBITS AD
+  </button>
+
+  <div id="litebitsStatus"
+       class="detail"
+       style="margin-top:12px;text-align:center;"
+       aria-live="polite">
+    Ready to watch a LiteBits advertisement.
+  </div>
+</section>
+
+  <div class="notice">
+    <strong>How rewards work:</strong> Rewards are sent directly to your registered FaucetPay account only after Monetag confirms an eligible event and the payment is successfully processed. Simply opening or closing an advertisement does not guarantee a reward.
+  </div>
+
+  <!-- HIGHPAY ADS BANNER -->
+  <section class="highpay-banner-card" aria-label="Advertisement">
+    <div class="highpay-banner-label">Advertisement</div>
+    <div class="highpay-banner-slot">
+      <div
+        id="highpay-ad-RAPIDADS-NAME-NG_RAPID-ADS-EARN-DASHBOARD-BANNER_300X250"
+        data-hpa-size="300x250"
+        style="min-height:250px"
+      ></div>
+    </div>
+  </section>
+
+  <div class="section-title">
+    <h2>Payment History</h2>
+    <span>Latest 10 payments</span>
+  </div>
+
+  <section class="history-card" id="paymentHistory">
+    <div class="history-icon">🧾</div>
+    <h3>Recent Payments</h3>
+    <p id="historyMessage">Loading your payment history...</p>
+    <div id="historyList"></div>
+    <button class="secondary-button" id="refreshHistoryButton" type="button">
+      ↻ REFRESH HISTORY
+    </button>
+  </section>
+
+  <div class="footer">Rapid Ads • Earn responsibly</div>
+</main>
+
+  <main id="referralScreen" hidden>
+
+  <section class="hero">
+    <div class="hero-label">Rapid Ads Community</div>
+    <h1>Invite Friends.<br>Earn Rewards. 🤝</h1>
+    <p>
+      Share your referral link and earn 0.001 USDT
+      when an invited user completes 5 server-verified advertisements.
+    </p>
+  </section>
+
+  <div class="section-title">
+    <h2>Your Referral Dashboard</h2>
+    <span>Invite and earn</span>
+  </div>
+
+  <section class="history-card" id="referralDashboard">
+
+    <h3>Your Referral Link</h3>
+
+    <p>
+      Earn 0.001 USDT for every referred user who
+      completes the required 5 verified ads.
+    </p>
+
+    <input
+      id="referralLink"
+      type="text"
+      readonly
+      aria-label="Your Rapid Ads referral link"
+      style="width:100%;padding:12px;border-radius:10px;
+             margin:10px 0;background:#162235;color:#f3f7ff;
+             border:1px solid rgba(255,255,255,.12);"
+    >
+
+    <button
+      class="main-button"
+      id="copyReferralButton"
+      type="button"
+    >
+      COPY REFERRAL LINK
+    </button>
+
+    <button
+      class="secondary-button"
+      id="shareReferralButton"
+      type="button"
+    >
+      SHARE INVITE
+    </button>
+
+    <div class="network-details" style="margin-top:18px;">
+
+      <div class="detail">
+        Total referrals
+        <strong id="referralTotal">0</strong>
+      </div>
+
+      <div class="detail">
+        In progress
+        <strong id="referralPending">0</strong>
+      </div>
+
+      <div class="detail">
+        Qualified
+        <strong id="referralQualified">0</strong>
+      </div>
+
+    </div>
+
+    <h3 style="margin-top:22px;">Referred Users</h3>
+
+    <p id="referralMessage" aria-live="polite">
+      Load your referral information.
+    </p>
+
+    <div id="referralList"></div>
+
+    <h3 style="margin-top:22px;">Referral Reward History</h3>
+
+    <div id="referralRewardList"></div>
+
+    <button
+      class="secondary-button"
+      id="refreshReferralButton"
+      type="button"
+    >
+      ↻ REFRESH REFERRALS
+    </button>
+
+  </section>
+
+  <div class="footer">Rapid Ads • Invite and earn responsibly</div>
+
+  </main>
+
+  <main id="marketplaceScreen" hidden>
+    <section class="hero">
+      <div class="hero-label">Rapid Ads Advertising Marketplace</div>
+      <h1>Promote on Telegram 🚀</h1>
+      <p>Create campaigns for Telegram bots, Mini Apps, channels and groups.</p>
+    </section>
+    <section class="history-card" style="margin-bottom:16px">
+      <h3>Simple campaign pricing</h3>
+      <div class="network-details">
+        <div class="detail">Cost per completion<strong>$0.002 USDT</strong></div>
+        <div class="detail">Minimum completions<strong>100</strong></div>
+        <div class="detail">Minimum budget<strong>$0.20 USDT</strong></div>
+      </div>
+      <p class="email-description">Campaign budget is calculated automatically: number of completions × $0.002.</p>
+    </section>
+    <section class="email-card">
+      <div class="network-top"><div class="network-icon">🏢</div><div class="network-info"><h3>Advertiser account</h3><p>Register or refresh your marketplace account</p></div><div class="badge">ADVERTISER</div></div>
+      <input class="email-input" id="marketBusinessName" maxlength="100" placeholder="Business or advertiser name (optional)">
+      <button class="main-button" id="marketRegisterButton" type="button">OPEN ADVERTISER ACCOUNT</button>
+      <div id="marketAccountStatus" class="form-status" role="status">Register to view your advertiser dashboard.</div>
+    </section>
+    <section class="email-card" style="margin-top:16px">
+      <div class="network-top"><div class="network-icon">📝</div><div class="network-info"><h3>Create a campaign</h3><p>Campaigns are reviewed before publication</p></div><div class="badge">NEW CAMPAIGN</div></div>
+      <form id="marketCampaignForm">
+        <label class="email-description" for="marketType">Campaign category</label>
+        <select class="email-input" id="marketType" required><option value="BOT">Telegram Bot</option><option value="MINI_APP">Telegram Mini App</option><option value="CHANNEL">Telegram Channel</option><option value="GROUP">Telegram Group</option></select>
+        <input class="email-input" id="marketTitle" maxlength="100" placeholder="Campaign title" required>
+        <textarea class="email-input" id="marketDescription" maxlength="2000" rows="4" placeholder="Task instructions and campaign description" required></textarea>
+        <input class="email-input" id="marketTelegramUrl" type="url" placeholder="https://t.me/your_bot_or_channel" required>
+        <div id="marketDurationWrap"><label class="email-description" for="marketDuration">Required task time (30–300 seconds)</label><input class="email-input" id="marketDuration" type="number" min="30" max="300" value="60"></div>
+        <label class="email-description" for="marketCompletions">Number of completions (minimum 100)</label>
+        <input class="email-input" id="marketCompletions" type="number" min="100" max="100000" step="1" value="100" required>
+        <div class="network-details"><div class="detail">Estimated campaign budget<strong id="marketBudget">0.20000000 USDT</strong></div><div class="detail">Your task reward<strong>0.001 USDT / completion</strong></div></div>
+        <div id="marketDisclosureWrap" style="padding:12px;background:#101a2b;border-radius:12px;margin:14px 0">
+          <strong>Important: automated verification limitation</strong>
+          <p class="email-description">Rapid Ads cannot independently verify whether users genuinely interact with external Telegram bots or Mini Apps. These campaigns use a time-based completion system. Users are required to open your Telegram link and spend the specified amount of time on the task before becoming eligible for their reward. Rapid Ads measures elapsed task time but cannot guarantee that users performed the requested actions or actively engaged with your bot or Mini App. By proceeding, you acknowledge and accept this verification limitation.</p>
+          <label style="display:flex;gap:9px;align-items:flex-start;font-size:12px"><input id="marketDisclosureAccepted" type="checkbox" style="margin-top:3px"> I understand and accept this verification limitation.</label>
+        </div>
+        <button class="main-button" id="marketCreateButton" type="submit">CREATE CAMPAIGN DRAFT</button>
+      </form>
+      <div id="marketCampaignStatus" class="form-status" role="status">Complete the form to create a campaign draft.</div>
+    </section>
+    <section class="history-card" style="margin-top:16px">
+      <h3>Advertiser wallet & campaigns</h3>
+      <div id="marketWalletSummary" class="email-description">Open your advertiser account to load your dashboard.</div>
+      <p class="email-description">FaucetPay deposits are not yet available while Merchant API access is pending. Campaigns cannot be funded or submitted for review until deposits are enabled.</p>
+      <div id="marketCampaignList"></div>
+      <button class="secondary-button" id="marketRefreshButton" type="button">↻ REFRESH MARKETPLACE</button>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<!-- PAYMENT SUCCESS POPUP -->
+<div id="paymentSuccessModal" class="payment-success-overlay">
+  <div class="payment-success-box">
+    <div class="payment-success-icon">🎉</div>
+    <h2>Payment Successful!</h2>
+    <p id="paymentSuccessMessage">
+      Your payment has been sent successfully.
+    </p>
+    <button id="paymentSuccessOkay" type="button">OKAY</button>
+  </div>
+</div>
+
+<script>
+/* TELEGRAM */
+const tg = window.Telegram && window.Telegram.WebApp;
+
+function getInstallationId() {
+  const key = "rapidAdsInstallationId";
+  try {
+    let id = localStorage.getItem(key);
+    const valid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    if (id && valid.test(id)) return id;
+
+    if (crypto && typeof crypto.randomUUID === "function") {
+      id = crypto.randomUUID();
+    } else {
+      const bytes = new Uint8Array(16);
+      crypto.getRandomValues(bytes);
+      bytes[6] = (bytes[6] & 0x0f) | 0x40;
+      bytes[8] = (bytes[8] & 0x3f) | 0x80;
+      const hex = Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+      id = `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20)}`;
+    }
+    localStorage.setItem(key, id);
+    return id;
+  } catch (error) {
+    throw new Error("Device identification is unavailable. Please enable browser storage and reopen Rapid Ads.");
+  }
+}
+
+const INSTALLATION_ID = getInstallationId();
+
+const TELEGRAM_APP_URL =
+  "https://t.me/rapidads_bot?startapp";
+
+const insideTelegram =
+  !!(tg && typeof tg.initData === "string" && tg.initData.length > 0);
+
+if (insideTelegram) {
+  tg.ready();
+  tg.expand();
+} else {
+  // Hide the actual earning app outside Telegram.
+  document.querySelector(".container").style.display = "none";
+
+  const landing = document.getElementById("telegramLanding");
+  landing.classList.add("active");
+
+  // Automatically attempt to open Telegram once per browser tab.
+  let redirectAttempted = false;
+
+  try {
+    redirectAttempted =
+      sessionStorage.getItem("rapidAdsTelegramRedirectAttempted") === "1";
+
+    if (!redirectAttempted) {
+      sessionStorage.setItem(
+        "rapidAdsTelegramRedirectAttempted",
+        "1"
+      );
+
+      setTimeout(function() {
+        window.location.href = TELEGRAM_APP_URL;
+      }, 1000);
+    }
+  } catch (error) {
+    console.log("Telegram redirect storage unavailable.");
+  }
+}
+
+/* API ENDPOINTS */
+const API_BASE = "https://api.rapidads.name.ng";
+
+async function rapidAdsFetch(url, options = {}) {
+  const requestOptions = { ...options };
+  const headers = new Headers(requestOptions.headers || {});
+  headers.set("Content-Type", "application/json");
+  requestOptions.headers = headers;
+
+  let body = {};
+  if (requestOptions.body) {
+    try {
+      body = JSON.parse(requestOptions.body);
+    } catch (error) {
+      throw new Error("Invalid request data.");
+    }
+  }
+  body.installation_id = INSTALLATION_ID;
+  requestOptions.body = JSON.stringify(body);
+
+  return fetch(url, requestOptions);
+}
+const FAUCETPAY_EMAIL_API = API_BASE + "/faucetpay-email";
+const TURNSTILE_SITE_KEY = "0x4AAAAAAG1jIEU2dWcDUSEG";
+const MONETAG_REGISTER_API = API_BASE + "/monetag-register";
+const MONETAG_COOLDOWN_API = API_BASE + "/monetag-cooldown-start";
+const MONETAG_POPUP_PREPARE_API = API_BASE + "/monetag-popup-prepare";
+const PAYMENT_HISTORY_API = API_BASE + "/payment-history";
+const REFERRAL_DASHBOARD_API = API_BASE + "/referral-dashboard";
+const PAYMENT_STATUS_API = API_BASE + "/payment-status";
+const CHANNEL_MEMBERSHIP_API = API_BASE + "/channel-membership";
+const CHANNEL_URL = "https://t.me/rapidads_channel";
+
+  const DAILY_BONUS_BOT_URL =
+  "https://t.me/rapidads_bot?start=dailybonus";
+
+const MAX_HISTORY_ITEMS = 10;
+
+  /* LITEBITS CONFIGURATION */
+const LITEBITS_API_KEY = "lba_dec4f3dd02423046ccbe86ca7699c581";
+
+const LITEBITS_PLACEMENT_ID =
+  "bee02ff9-a9f0-41c0-987c-7762f4bda93e";
+
+let litebitsAds = null;
+let litebitsBusy = false;
+
+const litebitsButton =
+  document.getElementById("litebitsWatchButton");
+
+const litebitsStatus =
+  document.getElementById("litebitsStatus");
+
+/* INITIALIZE LITEBITS */
+function initializeLiteBits() {
+  if (litebitsAds) return true;
+
+  if (typeof window.LiteBitsAds !== "function") {
+    litebitsStatus.textContent =
+      "LiteBits SDK is not ready. Please try again.";
+    return false;
+  }
+
+  try {
+    litebitsAds = new window.LiteBitsAds({
+      apiKey: LITEBITS_API_KEY,
+      placementId: LITEBITS_PLACEMENT_ID,
+      sandbox: false,
+      fallbacks: false
+    });
+
+    litebitsAds.on("rewarded", function(result) {
+      console.log("LiteBits rewarded event:", result);
+
+      litebitsStatus.textContent = result.verified
+        ? "LiteBits verified your view. Waiting for reward processing."
+        : "This view was not eligible for a reward.";
+    });
+
+    litebitsAds.on("nofill", function(info) {
+  const retryIn = Number(info?.retryIn || 0);
+
+  litebitsStatus.textContent = retryIn > 0
+    ? `No advertisement available. Please try again in ${Math.ceil(retryIn / 60)} minute(s).`
+    : "No advertisement is available right now. Please try again later.";
+
+  console.log("LiteBits no-fill information:", info);
+});
+
+    litebitsAds.on("error", function(error) {
+      console.warn("LiteBits error:", error);
+    });
+
+    return true;
+
+  } catch (error) {
+    console.error("LiteBits initialization error:", error);
+    return false;
+  }
+}
+
+/* LITEBITS WATCH BUTTON — STANDALONE */
+litebitsButton.addEventListener("click", async function() {
+  if (litebitsBusy) return;
+
+  if (!emailRegisteredThisSession) {
+    showToast("Please register your FaucetPay email first.");
+    return;
+  }
+
+  if (!tg || !tg.initData) {
+    showToast("Please open Rapid Ads inside Telegram.");
+    return;
+  }
+
+  if (!initializeLiteBits()) {
+    showToast("LiteBits is not ready.");
+    return;
+  }
+
+  litebitsBusy = true;
+  litebitsButton.disabled = true;
+  litebitsButton.textContent = "LOADING ADVERTISEMENT...";
+
+  litebitsStatus.textContent =
+    "Loading your LiteBits advertisement...";
+
+  try {
+    const result = await litebitsAds.show();
+
+    if (result?.noFill === true || result?.noAds === true) {
+      litebitsStatus.textContent =
+        "No LiteBits advertisement is available right now. Please try again later.";
+
+    } else if (result?.verified === true) {
+      litebitsStatus.textContent =
+        "View verified. Waiting for reward processing.";
+
+    } else {
+      litebitsStatus.textContent =
+        "Advertisement completed, but this view was not eligible for a reward.";
+    }
+
+  } catch (error) {
+    console.warn("LiteBits advertisement error:", error);
+
+    litebitsStatus.textContent =
+      String(error?.code || "").toUpperCase() === "NO_FILL"
+        ? "No LiteBits advertisement is available right now. Please try again later."
+        : "Unable to show LiteBits advertisement. Please try again.";
+
+  } finally {
+    litebitsBusy = false;
+    litebitsButton.disabled = false;
+    litebitsButton.textContent = "WATCH LITEBITS AD";
+  }
+});
+
+const monetagButton = document.getElementById("monetagWatchButton");
+const monetagStatus = document.getElementById("monetagStatus");
+const popupButton = document.getElementById("popupWatchButton");
+const popupStatus = document.getElementById("popupStatus");
+
+const emailForm = document.getElementById("faucetpayForm");
+const emailInput = document.getElementById("faucetpayEmail");
+const emailButton = document.getElementById("registerEmailButton");
+const emailStatus = document.getElementById("emailStatus");
+
+const channelGateScreen = document.getElementById("channelGateScreen");
+const joinChannelButton = document.getElementById("joinChannelButton");
+const verifyChannelButton = document.getElementById("verifyChannelButton");
+const channelStatus = document.getElementById("channelStatus");
+const registrationScreen = document.getElementById("registrationScreen");
+const earnScreen = document.getElementById("earnScreen");
+  const earnHero = document.getElementById("earnHero");
+
+  /* MAIN APP NAVIGATION */
+
+/* HIGHPAY ADS — LOAD THE EARN-DASHBOARD BANNER ONCE */
+let highpayBannerLoaderStarted = false;
+
+function initializeHighPayBanner() {
+  if (highpayBannerLoaderStarted) return;
+  const bannerSlot = document.getElementById(
+    "highpay-ad-RAPIDADS-NAME-NG_RAPID-ADS-EARN-DASHBOARD-BANNER_300X250"
+  );
+  if (!bannerSlot) return;
+
+  highpayBannerLoaderStarted = true;
+  window.hpa = window.hpa || { q: [] };
+  window.hpa.q.push({
+    zone: "RAPIDADS-NAME-NG_RAPID-ADS-EARN-DASHBOARD-BANNER_300X250",
+    serve: "https://highpay-ads.com"
+  });
+
+  window.hpa.q.push({
+    zone: "RAPIDADS-NAME-NG_RAPID-ADS-EARN-DASHBOARD-BANNER-46860_468X60",
+    serve: "https://highpay-ads.com"
+  });
+
+  const loader = document.createElement("script");
+  loader.async = true;
+  loader.src = "https://cdn.highpay-ads.com/cdn/js/loader.v1.js?rev=7";
+  loader.onerror = function() {
+    console.warn("Highpay Ads banner loader could not be loaded.");
+    highpayBannerLoaderStarted = false;
+  };
+  document.head.appendChild(loader);
+}
+
+const mainNavigation =
+  document.getElementById("mainNavigation");
+
+const earnNavButton =
+  document.getElementById("earnNavButton");
+
+const referralNavButton =
+  document.getElementById("referralNavButton");
+
+const referralScreen =
+  document.getElementById("referralScreen");
+
+function showAppSection(section) {
+  const showingEarn = section === "earn";
+  const showingReferrals = section === "referrals";
+  earnHero.hidden = !showingEarn;
+  earnScreen.hidden = !showingEarn;
+  referralScreen.hidden = !showingReferrals;
+  const market = document.getElementById("marketplaceScreen");
+  if (market) market.hidden = section !== "marketplace";
+  earnNavButton.classList.toggle("active", showingEarn);
+  referralNavButton.classList.toggle("active", showingReferrals);
+  document.getElementById("marketplaceNavButton")?.classList.toggle("active", section === "marketplace");
+  if (showingReferrals) loadReferralDashboard();
+  if (section === "marketplace") loadMarketplaceDashboard();
+}
+
+earnNavButton.addEventListener("click", function() {
+  showAppSection("earn");
+});
+
+referralNavButton.addEventListener("click", function() {
+  showAppSection("referrals");
+});
+
+let monetagBusy = false;
+let popupBusy = false;
+let emailRegisteredThisSession = false;
+let historyRequestInProgress = false;
+let inAppInterstitialInitialized = false;
+let readyPopupSession = null;
+let popupPreparing = false;
+let popupCooldownInterval = null;
+let monetagTimerInterval = null;
+
+/* Check channel access first. Email is still requested each app session. */
+channelGateScreen.hidden = false;
+registrationScreen.hidden = true;
+earnHero.hidden = true;
+earnScreen.hidden = true;
+referralScreen.hidden = true;
+mainNavigation.hidden = true;
+
+/* SAFE RESPONSE PARSING */
+async function readResponse(response) {
+  try {
+    return await response.json();
+  } catch {
+    throw new Error("The server returned an invalid response. Please try again.");
+  }
+}
+
+/* ERROR MESSAGE FOR DUPLICATE IP REGISTRATION */
+function getRegistrationError(result, response) {
+  const rawMessage = String(
+    result?.message || result?.error || result?.detail || ""
+  );
+
+  const message = rawMessage.toLowerCase();
+
+  if (result?.code === "DEVICE_MISMATCH") {
+    return "🚫 Device protection: " + rawMessage;
+  }
+
+  const isDuplicateIp =
+    message.includes("ip") &&
+    (
+      message.includes("already") ||
+      message.includes("registered") ||
+      message.includes("claimed") ||
+      message.includes("exist") ||
+      message.includes("used")
+    );
+
+  if (
+    isDuplicateIp ||
+    message.includes("one account per ip") ||
+    message.includes("one account from this ip") ||
+    message.includes("duplicate ip")
+  ) {
+    return "🚫 Registration blocked: This public IP address is already linked to another Rapid Ads account. Only one Telegram account can register from the same public IP address. Please use your original account.";
+  }
+
+  if (response.status === 401 || response.status === 403) {
+    return rawMessage || "Registration could not be authorised. Please reopen Rapid Ads inside Telegram.";
+  }
+
+  if (response.status === 429) {
+    return rawMessage || "Too many requests. Please wait before trying again.";
+  }
+
+  return rawMessage || "Email registration failed. Please try again.";
+}
+
+/* TOAST */
+function showToast(message) {
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.style.display = "block";
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(() => {
+    toast.style.display = "none";
+  }, 4000);
+}
+
+/* REQUIRED RAPID ADS CHANNEL MEMBERSHIP */
+function openRapidAdsChannel() {
+  if (tg && typeof tg.openTelegramLink === "function") {
+    tg.openTelegramLink(CHANNEL_URL);
+  } else {
+    window.open(CHANNEL_URL, "_blank");
+  }
+}
+
+async function verifyChannelMembership() {
+  if (!tg || !tg.initData) {
+    channelStatus.textContent =
+      "Please open Rapid Ads inside Telegram to verify your membership.";
+    channelStatus.className = "form-status error";
+    return;
+  }
+
+  verifyChannelButton.disabled = true;
+  joinChannelButton.disabled = true;
+  verifyChannelButton.textContent = "VERIFYING...";
+  channelStatus.textContent =
+    "Checking your Telegram channel membership...";
+  channelStatus.className = "form-status";
+
+  try {
+    const response = await rapidAdsFetch(CHANNEL_MEMBERSHIP_API, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({initData: tg.initData})
+    });
+
+    const result = await readResponse(response);
+
+    if (!response.ok || result.ok !== true) {
+      throw new Error(result.message || result.error ||
+        "Unable to verify channel membership.");
+    }
+
+    if (result.member === true && result.verified === true) {
+      channelGateScreen.hidden = true;
+      registrationScreen.hidden = false;
+      earnScreen.hidden = true;
+      emailRegisteredThisSession = false;
+      emailStatus.textContent =
+        "Your FaucetPay email has not been entered in this session.";
+      emailStatus.className = "form-status";
+      showToast("Channel membership verified successfully!");
+      return;
+    }
+
+    channelStatus.textContent = result.message ||
+      "You are not currently a member of the Rapid Ads channel. Please join or rejoin, then verify again.";
+    channelStatus.className = "form-status error";
+
+  } catch (error) {
+    channelStatus.textContent =
+      error.message || "Verification failed. Please try again.";
+    channelStatus.className = "form-status error";
+  } finally {
+    if (!channelGateScreen.hidden) {
+      verifyChannelButton.disabled = false;
+      joinChannelButton.disabled = false;
+      verifyChannelButton.textContent = "VERIFY MEMBERSHIP";
+    }
+  }
+}
+
+joinChannelButton.addEventListener("click", openRapidAdsChannel);
+verifyChannelButton.addEventListener("click", verifyChannelMembership);
+
+
+/* PAYMENT SUCCESS POPUP */
+function showPaymentSuccessModal(message) {
+  const modal = document.getElementById("paymentSuccessModal");
+  const messageElement = document.getElementById("paymentSuccessMessage");
+  const okayButton = document.getElementById("paymentSuccessOkay");
+
+  messageElement.textContent = message;
+  modal.style.display = "flex";
+
+  okayButton.onclick = function() {
+    modal.style.display = "none";
+  };
+}
+
+/* PASSIVE IN-APP INTERSTITIAL */
+async function initializeInAppInterstitial() {
+  if (inAppInterstitialInitialized) return;
+
+  if (typeof window.show_12109194 !== "function") {
+    console.warn("Monetag SDK is not ready.");
+    return;
+  }
+
+  inAppInterstitialInitialized = true;
+
+  try {
+    await window.show_12109194({
+      type: "inApp",
+      inAppSettings: {
+        frequency: 4,
+        capping: 1,
+        interval: 180,
+        timeout: 60,
+        everyPage: false
+      }
+    });
+
+    console.log("Monetag In-App Interstitial initialized.");
+  } catch (error) {
+    console.error("In-App Interstitial setup failed:", error);
+  }
+}
+
+let turnstileWidgetId = null;
+let turnstileToken = "";
+
+function showTurnstileChallenge() {
+  const container = document.getElementById("turnstileContainer");
+  const status = document.getElementById("turnstileStatus");
+
+  container.hidden = false;
+  status.textContent = "Complete the security verification to continue.";
+  status.className = "form-status";
+
+  if (!window.turnstile) {
+    status.textContent = "Security verification is loading. Please try again.";
+    status.className = "form-status error";
+    return false;
+  }
+
+  if (turnstileWidgetId !== null) {
+    window.turnstile.reset(turnstileWidgetId);
+    turnstileToken = "";
+    return true;
+  }
+
+  turnstileWidgetId = window.turnstile.render(
+    "#turnstileWidget",
+    {
+      sitekey: TURNSTILE_SITE_KEY,
+      action: "rapid_ads_registration",
+
+      callback: function(token) {
+        turnstileToken = token;
+        status.textContent = "Verification completed. You can continue.";
+        status.className = "form-status";
+      },
+
+      "expired-callback": function() {
+        turnstileToken = "";
+        status.textContent = "Verification expired. Please verify again.";
+        status.className = "form-status error";
+      },
+
+      "error-callback": function() {
+        turnstileToken = "";
+        status.textContent = "Verification failed to load. Please try again.";
+        status.className = "form-status error";
+      }
+    }
+  );
+
+  return true;
+  }
+
+/* FAUCETPAY EMAIL REGISTRATION */
+emailForm.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  if (!tg || !tg.initData) {
+    emailStatus.textContent = "Please open Rapid Ads inside Telegram.";
+    emailStatus.className = "form-status error";
+    return;
+  }
+
+  const email = emailInput.value.trim().toLowerCase();
+  const submittedTurnstileToken = turnstileToken;
+
+  if (!emailInput.validity.valid || !email) {
+    emailStatus.textContent = "Please enter a valid email address.";
+    emailStatus.className = "form-status error";
+    return;
+  }
+
+  emailButton.disabled = true;
+  emailButton.textContent = "REGISTERING...";
+  emailStatus.textContent = "Saving your FaucetPay email securely...";
+  emailStatus.className = "form-status";
+
+  try {
+    const response = await rapidAdsFetch(FAUCETPAY_EMAIL_API, {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({
+  initData: tg.initData,
+  faucetpay_email: email,
+  turnstile_token: submittedTurnstileToken || ""
+  })
+});
+
+    const result = await readResponse(response);
+    if (submittedTurnstileToken) {
+  turnstileToken = "";
+    }
+
+    if (!response.ok || result.ok !== true) {
+ if (
+  submittedTurnstileToken &&
+  turnstileWidgetId !== null &&
+  result.code !== "TURNSTILE_REQUIRED"
+) {
+        window.turnstile.reset(turnstileWidgetId);
+        turnstileToken = "";
+            }
+     if (result.code === "IP_REGISTRATION_BUSY") {
+        emailStatus.textContent =
+          "Another registration from this network is in progress. Please wait a few minutes and try again.";
+        emailStatus.className = "form-status error";
+        return;
+  }
+      if (result.code === "TURNSTILE_REQUIRED") {
+    showTurnstileChallenge();
+    emailStatus.textContent =
+      "Additional security verification is required. Complete the challenge below, then tap CONTINUE TO EARN again.";
+    emailStatus.className = "form-status";
+    return;
+        }
+      const friendlyError = getRegistrationError(result, response);
+      const blocked = friendlyError.startsWith("🚫");
+
+      emailStatus.textContent = friendlyError;
+      emailStatus.className = blocked
+        ? "form-status blocked"
+        : "form-status error";
+
+      if (blocked) {
+        showToast("Registration blocked: IP already registered.");
+      }
+
+      return;
+    }
+
+    emailRegisteredThisSession = true;
+
+registrationScreen.hidden = true;
+earnScreen.hidden = false;
+referralScreen.hidden = true;
+
+initializeHighPayBanner();
+
+mainNavigation.hidden = false;
+
+showAppSection("earn");
+
+showToast("FaucetPay email saved successfully.");
+
+    initializeInAppInterstitial();
+
+    await Promise.all([
+  refreshMonetagCooldown(),
+  loadPaymentHistory()
+]);
+
+    preparePopupSession();
+
+  } catch (error) {
+    emailStatus.textContent =
+      error.message || "Unable to register email.";
+    emailStatus.className = "form-status error";
+
+  } finally {
+    emailButton.disabled = false;
+    emailButton.textContent = "CONTINUE TO EARN";
+  }
+});
+
+/* GENERIC MONETAG REQUEST */
+async function monetagApiRequest(action, extra = {}) {
+  const response = await rapidAdsFetch(MONETAG_COOLDOWN_API, {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({
+      initData: tg.initData,
+      action,
+      ...extra
+    })
+  });
+
+  const result = await readResponse(response);
+
+  if (!response.ok || result.ok !== true) {
+    throw new Error(result.message || result.error || "Monetag request failed.");
+  }
+
+  return result.result || result;
+}
+
+/* INTERSTITIAL COOLDOWN */
+async function refreshMonetagCooldown() {
+  try {
+    if (!emailRegisteredThisSession) {
+      monetagButton.disabled = true;
+      monetagButton.textContent = "REGISTER EMAIL FIRST";
+      monetagStatus.textContent = "Register your FaucetPay email first.";
+      return;
+    }
+
+    if (!tg || !tg.initData) {
+      monetagStatus.textContent = "Open Rapid Ads inside Telegram.";
+      monetagButton.disabled = true;
+      return;
+    }
+
+    const result = await monetagApiRequest("check_cooldown");
+    let remaining = Math.max(0, Number(result.remaining_seconds || 0));
+
+    if (monetagTimerInterval) {
+      clearInterval(monetagTimerInterval);
+      monetagTimerInterval = null;
+    }
+
+    const dailyCount = Math.max(
+      0,
+      Math.min(100, Number(result.daily_count ?? 0))
+    );
+
+    document.getElementById("monetagDailyTarget").textContent =
+      dailyCount + "/100 claims";
+
+    const dailyRemaining = Math.max(
+      0,
+      Number(result.daily_remaining ?? 0)
+    );
+
+    if (dailyRemaining <= 0) {
+      monetagButton.disabled = true;
+      monetagButton.textContent = "DAILY LIMIT REACHED";
+      monetagStatus.textContent =
+        "Your 100 daily claims have been used. The limit resets at midnight UTC.";
+      return;
+    }
+
+    function updateCountdown() {
+      if (remaining > 0) {
+        monetagButton.disabled = true;
+        monetagButton.textContent = "PLEASE WAIT " + remaining + "s";
+        monetagStatus.textContent =
+          "Next 0.0003 USDT claim available in " + remaining + " seconds.";
+        remaining--;
+      } else {
+        if (monetagTimerInterval) clearInterval(monetagTimerInterval);
+        monetagTimerInterval = null;
+        monetagButton.disabled = false;
+        monetagButton.textContent = "CLAIM 0.0003 USDT";
+        monetagStatus.textContent = "Your next claim is ready!";
+      }
+    }
+
+    updateCountdown();
+
+    if (remaining >= 0 && monetagButton.disabled) {
+      monetagTimerInterval = setInterval(updateCountdown, 1000);
+    }
+
+  } catch (error) {
+    monetagButton.disabled = true;
+    monetagStatus.textContent =
+      "Unable to check claim availability. Please try again.";
+  }
+}
+
+/* REGISTER INTERSTITIAL SESSION */
+async function registerMonetagWatch(ymid, reservationToken) {
+  if (!emailRegisteredThisSession) {
+    throw new Error("Please register your FaucetPay email first.");
+  }
+
+  if (!tg || !tg.initData) {
+    throw new Error("Please open Rapid Ads inside Telegram.");
+  }
+
+  if (!ymid || !reservationToken) {
+    throw new Error("Missing ad session details.");
+  }
+
+  const response = await rapidAdsFetch(MONETAG_REGISTER_API, {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({
+      initData: tg.initData,
+      ymid,
+      reservation_token: reservationToken
+    })
+  });
+
+  const result = await readResponse(response);
+
+  if (!response.ok || result.ok !== true) {
+    throw new Error(result.message || result.error || "Unable to register advertisement.");
+  }
+
+  return result;
+}
+
+/* PAYMENT STATUS */
+async function getPaymentStatus(ymid) {
+  const response = await rapidAdsFetch(PAYMENT_STATUS_API, {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({
+      initData: tg.initData,
+      ymid
+    })
+  });
+
+  const result = await readResponse(response);
+
+  if (!response.ok || result.ok !== true) {
+    throw new Error(result.error || result.message || "Unable to check payment status.");
+  }
+
+  return result;
+}
+
+/* PAYMENT POLLING — 30-SECOND PAYMENT WINDOW */
+async function pollPayment(ymid, rewardLabel) {
+  let paymentResult = null;
+
+  for (let attempt = 0; attempt < 20; attempt++) {
+    try {
+      paymentResult = await getPaymentStatus(ymid);
+
+      const status = String(
+        paymentResult.status || ""
+      ).toUpperCase();
+
+      if (["PAID", "FAILED", "NOT_FOUND"].includes(status)) {
+        break;
+      }
+
+    } catch (error) {
+      console.log("Payment status check:", error);
+    }
+
+    if (attempt < 19) {
+      await new Promise(resolve => setTimeout(resolve, 1500));
+    }
+  }
+
+  const status = String(
+    paymentResult?.status || ""
+  ).toUpperCase();
+
+  if (paymentResult && status === "PAID") {
+
+    if (paymentResult.daily_count !== undefined) {
+      const count = Math.max(
+        0,
+        Math.min(50, Number(paymentResult.daily_count) || 0)
+      );
+
+      document.getElementById("popupDailyTarget").textContent =
+        count + "/50 claims";
+    }
+
+    const amount = (
+      Number(paymentResult.amount_units) / 100000000
+    ).toFixed(8);
+
+    showPaymentSuccessModal(
+      "🎉 " + amount + " " + paymentResult.currency +
+      " sent to your FaucetPay account!"
+    );
+
+    await loadPaymentHistory();
+
+  } else if (paymentResult && status === "FAILED") {
+
+    showToast("Payment failed. You can try a fresh claim after your cooldown.");
+
+    await loadPaymentHistory();
+
+  } else if (paymentResult && status === "NOT_FOUND") {
+
+    showToast("The payment session could not be found. Please refresh your claim.");
+
+  } else {
+
+    showToast(
+      "Payment verification took longer than expected. Your claim status will update shortly."
+    );
+
+    await loadPaymentHistory();
+  }
+
+  // Refresh both Monetag claim options after payment polling.
+  if (emailRegisteredThisSession) {
+    await refreshMonetagCooldown();
+    await preparePopupSession();
+  }
+}
+
+  function updateDailyBonusStatus(payments) {
+  const button = document.getElementById("dailyBonusButton");
+  const status = document.getElementById("dailyBonusStatus");
+
+  if (!button || !status) return;
+
+  const now = new Date();
+  const todayUTC = Date.UTC(
+    now.getUTCFullYear(),
+    now.getUTCMonth(),
+    now.getUTCDate()
+  ) / 1000;
+
+  const tomorrowUTC = todayUTC + 86400;
+
+  const claimedToday = payments.some(payment => {
+    const createdAt = Number(payment.created_at);
+    return (
+      payment.source === "Daily Bonus" &&
+      String(payment.status || "").toUpperCase() === "PAID" &&
+      Number.isFinite(createdAt) &&
+      createdAt >= todayUTC &&
+      createdAt < tomorrowUTC
+    );
+  });
+
+  if (claimedToday) {
+    button.disabled = true;
+    button.textContent = "✅ BONUS ALREADY CLAIMED";
+    status.textContent =
+      "You've already claimed today's Daily Bonus. Come back tomorrow!";
+  } else {
+    button.disabled = false;
+    button.textContent = "🎁 OPEN DAILY BONUS";
+    status.textContent = "Open the bot to access your Daily Bonus.";
+  }
+}
+
+  async function recoverUnknownMonetagPayments(payments) {
+  const unresolvedPayments = payments.filter(payment =>
+    String(payment.source || "").toUpperCase() === "MONETAG" &&
+    String(payment.status || "").toUpperCase() === "UNKNOWN" &&
+    payment.ymid
+  );
+
+  for (const payment of unresolvedPayments) {
+    try {
+      const result = await getPaymentStatus(payment.ymid);
+
+      if (result && result.status) {
+        payment.status = String(result.status).toUpperCase();
+      }
+
+    } catch (error) {
+      console.log("UNKNOWN payment recovery check:", error);
+    }
+  }
+}
+
+/* PAYMENT HISTORY */
+async function loadPaymentHistory() {
+  const historyMessage = document.getElementById("historyMessage");
+  const historyList = document.getElementById("historyList");
+
+  if (!emailRegisteredThisSession) {
+    historyMessage.textContent =
+      "Register your FaucetPay email to view payment history.";
+    historyList.replaceChildren();
+    return;
+  }
+
+  if (historyRequestInProgress) return;
+
+  historyRequestInProgress = true;
+  historyMessage.textContent = "Loading payment history...";
+  historyList.replaceChildren();
+
+  try {
+    const response = await rapidAdsFetch(PAYMENT_HISTORY_API, {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({initData:tg.initData})
+    });
+
+    const result = await readResponse(response);
+
+    if (!response.ok || result.ok !== true) {
+      throw new Error(result.error || "Unable to load payment history.");
+    }
+
+    const payments = Array.isArray(result.payments)
+  ? result.payments
+  : [];
+
+    // Recover expired UNKNOWN Monetag payments.
+await recoverUnknownMonetagPayments(payments);
+
+// Refresh Monetag availability after recovery.
+await refreshMonetagCooldown();
+await preparePopupSession();
+
+// Check outstanding Monetag UNKNOWN payments.
+// The Worker decides whether the 30-second timeout has elapsed.
+await recoverUnknownMonetagPayments(payments);
+
+// Refresh Monetag availability after recovery checks.
+await refreshMonetagCooldown();
+
+if (emailRegisteredThisSession) {
+  preparePopupSession();
+}
+
+// Update the bonus status using the payment records.
+updateDailyBonusStatus(payments);
+
+    payments.sort((a, b) =>
+      Number(b.created_at || 0) - Number(a.created_at || 0)
+    );
+
+    const recentPayments = payments.slice(0, MAX_HISTORY_ITEMS);
+
+    if (recentPayments.length === 0) {
+      historyMessage.textContent =
+        "No payment records yet. Verified payments will appear here.";
+      return;
+    }
+
+    historyMessage.textContent =
+      "Showing " + recentPayments.length + " most recent payment record(s).";
+
+    recentPayments.forEach(payment => {
+      const item = document.createElement("div");
+      item.className = "history-item";
+
+      const amount = (
+        Number(payment.amount_units) / 100000000
+      ).toFixed(8);
+
+      const date = new Date(Number(payment.created_at) * 1000);
+      const status = String(payment.status || "UNKNOWN").toUpperCase();
+
+      const title = document.createElement("strong");
+      title.textContent = amount + " " + payment.currency;
+
+      const statusText = document.createElement("div");
+      statusText.textContent = "Status: " + status;
+
+      const dateText = document.createElement("div");
+      dateText.textContent = isNaN(date.getTime())
+        ? "Date unavailable"
+        : date.toLocaleString();
+
+      const reference = document.createElement("div");
+      reference.textContent = payment.faucetpay_reference
+        ? "Reference: " + payment.faucetpay_reference
+        : "Payment reference: Not available";
+
+      item.append(title, statusText, dateText, reference);
+      historyList.appendChild(item);
+    });
+
+  } catch (error) {
+    historyMessage.textContent =
+      error.message || "Unable to load payment history.";
+  } finally {
+    historyRequestInProgress = false;
+  }
+}
+
+document.getElementById("refreshHistoryButton")
+  .addEventListener("click", loadPaymentHistory);
+
+  /* REFERRAL DASHBOARD */
+
+let referralRequestInProgress = false;
+let currentReferralLink = "";
+
+async function loadReferralDashboard() {
+  const message = document.getElementById("referralMessage");
+  const referralList = document.getElementById("referralList");
+  const rewardList = document.getElementById("referralRewardList");
+
+  if (!tg || !tg.initData) {
+    message.textContent =
+      "Please open Rapid Ads inside Telegram.";
+    return;
+  }
+
+  if (referralRequestInProgress) return;
+
+  referralRequestInProgress = true;
+  message.textContent = "Loading referrals...";
+  referralList.replaceChildren();
+  rewardList.replaceChildren();
+
+  try {
+    const response = await rapidAdsFetch(REFERRAL_DASHBOARD_API, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        initData: tg.initData
+      })
+    });
+
+    const result = await readResponse(response);
+
+    if (!response.ok || result.ok !== true) {
+      throw new Error(
+        result.error || "Unable to load referrals."
+      );
+    }
+
+    currentReferralLink = result.referral_link || "";
+
+    document.getElementById("referralLink").value =
+      currentReferralLink;
+
+    document.getElementById("referralTotal").textContent =
+      result.summary?.total_referrals ?? 0;
+
+    document.getElementById("referralPending").textContent =
+      result.summary?.pending_referrals ?? 0;
+
+    document.getElementById("referralQualified").textContent =
+      result.summary?.qualified_referrals ?? 0;
+
+    const allReferrals = Array.isArray(result.referrals)
+  ? result.referrals
+  : [];
+
+const referrals = allReferrals.slice(0, 10);
+    if (referrals.length === 0) {
+      message.textContent =
+        "You have not referred anyone yet. Share your link to get started.";
+    } else {
+      message.textContent =
+  "Showing " + referrals.length + " of " +
+  allReferrals.length + " referral record(s).";
+
+      referrals.forEach(referral => {
+        const item = document.createElement("div");
+        item.className = "history-item";
+
+        const title = document.createElement("strong");
+        title.textContent =
+          "Telegram user " + referral.referred_telegram_id;
+
+        const progress = document.createElement("div");
+        progress.textContent =
+          "Verified ads: " +
+          referral.completion_count + "/5";
+
+        const status = document.createElement("div");
+        status.textContent =
+          "Referral status: " + referral.status;
+
+        item.append(title, progress, status);
+
+        if (referral.reward) {
+          const reward = document.createElement("div");
+          reward.textContent =
+            "Reward: " +
+            Number(referral.reward.amount_usdt).toFixed(6) +
+            " USDT • " + referral.reward.status;
+
+          item.appendChild(reward);
+        }
+
+        referralList.appendChild(item);
+      });
+    }
+
+    const allRewards = Array.isArray(result.rewards)
+  ? result.rewards
+  : [];
+
+const rewards = allRewards.slice(0, 10);
+
+    if (rewards.length === 0) {
+      const empty = document.createElement("p");
+      empty.textContent = "No referral rewards yet.";
+      rewardList.appendChild(empty);
+    } else {
+      rewards.forEach(reward => {
+        const item = document.createElement("div");
+        item.className = "history-item";
+
+        const amount = document.createElement("strong");
+        amount.textContent =
+          Number(reward.amount_usdt).toFixed(6) + " USDT";
+
+        const status = document.createElement("div");
+        status.textContent = "Status: " + reward.status;
+
+        const date = document.createElement("div");
+        const timestamp = new Date(
+          Number(reward.created_at) * 1000
+        );
+
+        date.textContent = isNaN(timestamp.getTime())
+          ? "Date unavailable"
+          : timestamp.toLocaleString();
+
+        item.append(amount, status, date);
+        rewardList.appendChild(item);
+      });
+    }
+
+  } catch (error) {
+    message.textContent =
+      error.message || "Unable to load referral dashboard.";
+
+  } finally {
+    referralRequestInProgress = false;
+  }
+}
+
+document.getElementById("refreshReferralButton")
+  .addEventListener("click", loadReferralDashboard);
+
+document.getElementById("copyReferralButton")
+  .addEventListener("click", async function() {
+    if (!currentReferralLink) {
+      showToast("Load your referral link first.");
+      return;
+    }
+
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(currentReferralLink);
+      } else {
+        const input = document.getElementById("referralLink");
+        input.focus();
+        input.select();
+
+        if (!document.execCommand("copy")) {
+          throw new Error("Copy not supported.");
+        }
+      }
+
+      showToast("Referral link copied!");
+
+    } catch {
+      showToast("Unable to copy. Select and copy the link manually.");
+    }
+  });
+
+document.getElementById("shareReferralButton")
+  .addEventListener("click", async function() {
+    if (!currentReferralLink) {
+      showToast("Load your referral link first.");
+      return;
+    }
+
+    const shareData = {
+      title: "Join Rapid Ads",
+      text: "Join me on Rapid Ads and earn rewards!",
+      url: currentReferralLink
+    };
+
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else {
+        const telegramShare =
+          "https://t.me/share/url?url=" +
+          encodeURIComponent(currentReferralLink) +
+          "&text=" +
+          encodeURIComponent(shareData.text);
+
+        window.open(telegramShare, "_blank");
+      }
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        showToast("Unable to open the share option.");
+      }
+    }
+  });
+
+/* INTERSTITIAL CLAIM BUTTON */
+monetagButton.addEventListener("click", async function() {
+  if (monetagBusy) return;
+
+  if (!tg || !tg.initData || !tg.initDataUnsafe?.user?.id) {
+    showToast("Please open Rapid Ads inside Telegram.");
+    return;
+  }
+
+  if (!emailRegisteredThisSession) {
+    showToast("Register your FaucetPay email first.");
+    emailInput.focus();
+    return;
+  }
+
+  if (typeof window.show_12109194 !== "function") {
+    showToast("Monetag SDK is not ready.");
+    return;
+  }
+
+  monetagBusy = true;
+  monetagButton.disabled = true;
+  monetagButton.textContent = "PREPARING CLAIM...";
+
+  let reservationToken = null;
+  let sdkAttempted = false;
+  let ymid = null;
+
+  try {
+    const reservation = await monetagApiRequest("reserve_watch");
+
+    if (!reservation.can_watch) {
+      const remaining = Number(reservation.remaining_seconds || 60);
+      showToast("Please wait " + remaining + " seconds.");
+      return;
+    }
+
+    reservationToken = reservation.reservation_token;
+
+    ymid = "ra_" + Date.now() + "_" +
+      Math.random().toString(36).substring(2,10);
+
+    await registerMonetagWatch(ymid, reservationToken);
+
+    sdkAttempted = true;
+    monetagButton.textContent = "ADVERTISEMENT OPENED...";
+
+    try {
+      await window.show_12109194({
+        ymid: ymid,
+        requestVar: "rapid_ads_watch"
+      });
+    } catch (sdkError) {
+      console.warn("Interstitial SDK response:", sdkError);
+      showToast("Ad attempt completed. Waiting for Monetag verification.");
+    }
+
+  } catch (error) {
+    showToast(error.message || "Unable to start advertisement.");
+
+  } finally {
+    if (reservationToken) {
+      try {
+        await monetagApiRequest(
+          sdkAttempted ? "finish_watch" : "cancel_watch",
+          {
+            reservation_token: reservationToken,
+            ...(sdkAttempted && ymid ? {ymid} : {})
+          }
+        );
+      } catch (cleanupError) {
+        console.log("Session cleanup:", cleanupError);
+      }
+    }
+
+    if (sdkAttempted && ymid) {
+      await pollPayment(ymid, "0.0003 USDT claim");
+    }
+
+    monetagBusy = false;
+    await refreshMonetagCooldown();
+  }
+});
+
+function startPopupCountdown(seconds) {
+  if (popupCooldownInterval) {
+    clearInterval(popupCooldownInterval);
+    popupCooldownInterval = null;
+  }
+
+  let remaining = Math.max(0, Number(seconds) || 0);
+
+  popupButton.disabled = true;
+
+  function update() {
+    if (remaining > 0) {
+      popupButton.disabled = true;
+      popupButton.textContent = "PLEASE WAIT " + remaining + "s";
+
+      popupStatus.textContent =
+        "Your next 0.0002 USDT claim is available in " +
+        remaining + " seconds.";
+
+      remaining--;
+      return;
+    }
+
+    clearInterval(popupCooldownInterval);
+    popupCooldownInterval = null;
+
+    popupButton.disabled = true;
+    popupButton.textContent = "PREPARING CLAIM...";
+    popupStatus.textContent = "Cooldown finished. Preparing your next claim...";
+
+    preparePopupSession();
+  }
+
+  update();
+
+  if (remaining >= 0 && popupButton.disabled) {
+    popupCooldownInterval = setInterval(update, 1000);
+  }
+}
+
+/* PREPARE POPUP CLAIM SESSION */
+async function preparePopupSession() {
+  if (!emailRegisteredThisSession || !tg || !tg.initData) return;
+  if (popupPreparing || readyPopupSession || popupBusy) return;
+
+  if (popupCooldownInterval) {
+    clearInterval(popupCooldownInterval);
+    popupCooldownInterval = null;
+  }
+
+  popupPreparing = true;
+  popupButton.disabled = true;
+  popupButton.textContent = "PREPARING CLAIM...";
+  popupStatus.textContent = "Preparing your secure Popup claim...";
+
+  try {
+    const response = await rapidAdsFetch(MONETAG_POPUP_PREPARE_API, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({initData: tg.initData})
+    });
+
+    const result = await readResponse(response);
+    const data = result.result || result;
+
+    if (data.daily_count !== undefined) {
+      const count = Math.max(
+        0,
+        Math.min(50, Number(data.daily_count) || 0)
+      );
+
+      document.getElementById("popupDailyTarget").textContent =
+        count + "/50 claims";
+    }
+
+    if (
+      response.status === 429 &&
+      data.remaining_seconds !== undefined
+    ) {
+      readyPopupSession = null;
+
+      const dailyRemaining = Math.max(
+        0,
+        Number(data.daily_remaining ?? 50)
+      );
+
+      if (dailyRemaining <= 0) {
+        popupButton.disabled = true;
+        popupButton.textContent = "DAILY LIMIT REACHED";
+        popupStatus.textContent =
+          "Your 50 daily Popup claims have been used. The limit resets at midnight UTC.";
+        return;
+      }
+
+      startPopupCountdown(data.remaining_seconds);
+      return;
+    }
+
+    if (!response.ok || result.ok !== true) {
+      throw new Error(
+        data.message || data.error ||
+        "Unable to prepare Popup claim."
+      );
+    }
+
+    if (!data.ymid) {
+      throw new Error("The server did not return a Popup session ID.");
+    }
+
+    readyPopupSession = {
+      ymid: data.ymid
+    };
+
+    const count = Math.max(
+      0,
+      Math.min(50, Number(data.daily_count ?? 0))
+    );
+
+    document.getElementById("popupDailyTarget").textContent =
+      count + "/50 claims";
+
+    const dailyRemaining = Math.max(
+      0,
+      Number(data.daily_remaining ?? (50 - count))
+    );
+
+    if (dailyRemaining <= 0) {
+      readyPopupSession = null;
+      popupButton.disabled = true;
+      popupButton.textContent = "DAILY LIMIT REACHED";
+      popupStatus.textContent =
+        "Your 50 daily Popup claims have been used. The limit resets at midnight UTC.";
+      return;
+    }
+
+    popupButton.disabled = false;
+    popupButton.textContent = "CLAIM 0.0002 USDT";
+    popupStatus.textContent =
+      "Your Popup claim is ready. Tap to open the advertisement.";
+
+  } catch (error) {
+    readyPopupSession = null;
+    popupButton.disabled = true;
+    popupButton.textContent = "RETRY PREPARATION";
+    popupStatus.textContent =
+      error.message || "Unable to prepare Popup claim.";
+
+  } finally {
+    popupPreparing = false;
+  }
+}
+
+/* POPUP CLAIM BUTTON */
+popupButton.addEventListener("click", function() {
+  if (popupBusy) return;
+
+  if (!emailRegisteredThisSession || !tg || !tg.initData) {
+    showToast("Please register your FaucetPay email first.");
+    return;
+  }
+
+  if (!readyPopupSession) {
+    showToast("Popup claim is not ready. Preparing now...");
+    preparePopupSession();
+    return;
+  }
+
+  if (typeof window.show_12109194 !== "function") {
+    showToast("Monetag SDK is not ready. Please try again.");
+    return;
+  }
+
+  const popupSession = readyPopupSession;
+  readyPopupSession = null;
+  popupBusy = true;
+
+  let popupWasAway = false;
+  let cooldownRequestStarted = false;
+  let listenersRemoved = false;
+
+  popupButton.disabled = true;
+  popupButton.textContent = "ADVERTISEMENT OPENED...";
+  popupStatus.textContent =
+    "Advertisement opened. Return to Rapid Ads after viewing it.";
+
+  function removeReturnListeners() {
+    if (listenersRemoved) return;
+    listenersRemoved = true;
+
+    document.removeEventListener(
+      "visibilitychange",
+      handleVisibilityChange
+    );
+
+    window.removeEventListener("blur", handleWindowBlur);
+    window.removeEventListener("focus", handleWindowFocus);
+  }
+
+  async function startCooldownAfterReturn() {
+    if (!popupWasAway || cooldownRequestStarted) return;
+
+    cooldownRequestStarted = true;
+    removeReturnListeners();
+
+    popupStatus.textContent =
+      "Welcome back! Starting your 120-second cooldown...";
+
+    try {
+      const result = await monetagApiRequest(
+        "finish_popup_watch",
+        { ymid: popupSession.ymid }
+      );
+
+      popupBusy = false;
+
+      const remaining = Math.max(
+        0,
+        Number(result.remaining_seconds) || 0
+      );
+
+      startPopupCountdown(remaining);
+
+    } catch (error) {
+      console.error("Popup cooldown error:", error);
+
+      popupBusy = false;
+      popupButton.disabled = true;
+      popupButton.textContent = "COOLDOWN ERROR";
+
+      popupStatus.textContent =
+        error.message ||
+        "Could not start your cooldown. Please refresh and try again.";
+    }
+  }
+
+  function handleVisibilityChange() {
+    if (document.visibilityState === "hidden") {
+      popupWasAway = true;
+    } else if (document.visibilityState === "visible") {
+      startCooldownAfterReturn();
+    }
+  }
+
+  function handleWindowBlur() {
+    popupWasAway = true;
+  }
+
+  function handleWindowFocus() {
+    if (popupWasAway) {
+      startCooldownAfterReturn();
+    }
+  }
+
+  document.addEventListener(
+    "visibilitychange",
+    handleVisibilityChange
+  );
+
+  window.addEventListener("blur", handleWindowBlur);
+  window.addEventListener("focus", handleWindowFocus);
+
+  let popupPromise;
+
+  try {
+    popupPromise = window.show_12109194({
+      type: "pop",
+      ymid: popupSession.ymid,
+      requestVar: "rapid_ads_popup"
+    });
+  } catch (error) {
+    console.error("Popup SDK error:", error);
+    popupPromise = Promise.reject(error);
+  }
+
+  Promise.resolve(popupPromise)
+    .then(result => {
+      console.log("Popup SDK response:", result);
+    })
+    .catch(error => {
+      console.warn("Popup SDK response:", error);
+    });
+
+  (async () => {
+    try {
+      await pollPayment(
+  popupSession.ymid,
+  "0.0002 USDT claim"
+);
+    } catch (error) {
+      console.error("Popup payment polling error:", error);
+    }
+  })();
+});
+verifyChannelMembership();
+</script>
+  <script>
+const dailyBonusButton =
+  document.getElementById("dailyBonusButton");
+
+const dailyBonusStatus =
+  document.getElementById("dailyBonusStatus");
+
+if (dailyBonusButton && dailyBonusStatus) {
+  dailyBonusButton.addEventListener("click", function () {
+    if (!tg || !tg.initData) {
+      showToast("Please open Rapid Ads inside Telegram.");
+      return;
+    }
+
+    if (!emailRegisteredThisSession) {
+      showToast("Please register your FaucetPay email first.");
+      return;
+    }
+
+    const botLink =
+      "https://t.me/rapidads_bot?start=dailybonus";
+
+    if (typeof tg.openTelegramLink !== "function") {
+      showToast("Telegram navigation is unavailable. Please update Telegram.");
+      return;
+    }
+
+    dailyBonusButton.disabled = true;
+    dailyBonusButton.textContent = "OPENING BOT...";
+    dailyBonusStatus.textContent =
+      "Opening Daily Bonus in the Rapid Ads bot...";
+
+    try {
+      tg.openTelegramLink(botLink);
+
+      setTimeout(function () {
+        tg.close();
+      }, 1000);
+
+    } catch (error) {
+      console.error("Daily Bonus navigation error:", error);
+
+      dailyBonusButton.disabled = false;
+      dailyBonusButton.textContent = "🎁 OPEN DAILY BONUS";
+      dailyBonusStatus.textContent =
+        "Unable to open the bot. Please try again.";
+
+      showToast("Unable to open the bot. Please try again.");
+    }
+  });
+}
+  </script>
+<script>
+(function () {
+  const ADMIN_ID = "6694470603";
+  const panel = document.getElementById("adminRecoveryPanel");
+  const button = document.getElementById("adminRecoverySubmit");
+  const target = document.getElementById("adminRecoveryTarget");
+  const reason = document.getElementById("adminRecoveryReason");
+  const status = document.getElementById("adminRecoveryStatus");
+  if (!panel || !button || !target || !reason || !status) return;
+  const userId = String(tg?.initDataUnsafe?.user?.id || "");
+  if (!insideTelegram || userId !== ADMIN_ID) return;
+  panel.style.display = "block";
+  button.addEventListener("click", async function () {
+    const targetId = target.value.trim();
+    const recoveryReason = reason.value.trim();
+    if (!/^[1-9]\d{0,19}$/.test(targetId) || !Number.isSafeInteger(Number(targetId))) {
+      status.textContent = "Enter a valid numeric Telegram ID.";
+      target.focus();
+      return;
+    }
+    if (targetId === ADMIN_ID) {
+      status.textContent = "You cannot reset your own administrator account from this tool.";
+      return;
+    }
+    if (!tg?.initData || !INSTALLATION_ID) {
+      status.textContent = "Administrator session unavailable.";
+      return;
+    }
+    if (!recoveryReason || recoveryReason.length > 500) {
+      status.textContent = "Enter a recovery reason (maximum 500 characters).";
+      return;
+    }
+    if (!window.confirm("Reset device binding for Telegram account " + targetId + "? Your administrator account will not be reset.")) return;
+    button.disabled = true;
+    status.textContent = "Submitting protected recovery request...";
+    try {
+      const response = await fetch(API_BASE + "/admin/device-binding-reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          initData: tg.initData,
+          installation_id: INSTALLATION_ID,
+          target_telegram_id: targetId,
+          reason: recoveryReason
+        })
+      });
+      const result = await response.json();
+      status.textContent = response.ok && result.ok
+        ? "SUCCESS: " + result.message
+        : "Request rejected (" + response.status + "): " + (result.error || "Unknown error.");
+      if (response.ok && result.ok) {
+        button.textContent = "RESET COMPLETED";
+        target.disabled = true;
+        reason.disabled = true;
+      } else {
+        button.disabled = false;
+      }
+    } catch (error) {
+      status.textContent = "Network outcome uncertain. Do not retry until the database binding and audit log have been checked.";
+    }
+  });
+})();
+</script>
+
+
+<script>
+(function () {
+  "use strict";
+  const ADMIN_ID = "6694470603";
+  const userId = String(tg?.initDataUnsafe?.user?.id || "");
+  const panel = document.getElementById("adminDashboardPanel");
+  const toggle = document.getElementById("adminDashboardToggle");
+  const content = document.getElementById("adminDashboardContent");
+  const refresh = document.getElementById("adminDashboardRefresh");
+  const status = document.getElementById("adminDashboardStatus");
+  const output = document.getElementById("adminDashboardData");
+  const csvInput = document.getElementById("monetagCsvFile");
+  if (!panel || !toggle || !content || !refresh || !status || !output || !csvInput) return;
+  if (!insideTelegram || userId !== ADMIN_ID) return;
+  panel.style.display = "block";
+
+  const esc = value => String(value ?? "—").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const money = (units, currency="USDT") => `${(Number(units || 0) / 100000000).toFixed(8)} ${esc(currency)}`;
+  const rowsTable = (title, rows, columns) => {
+    const list = Array.isArray(rows) ? rows : [];
+    return `<h3 style="color:#21e6a1;margin:20px 0 8px">${esc(title)}</h3>` + (list.length ? `<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr>${columns.map(c=>`<th style="text-align:left;padding:8px;border-bottom:1px solid #345">${esc(c.label)}</th>`).join("")}</tr></thead><tbody>${list.map(row=>`<tr>${columns.map(c=>`<td style="padding:8px;border-bottom:1px solid #243b3a">${esc(c.value(row))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : `<p style="color:#a9c1b8">No records available.</p>`);
+  };
+  const countCards = items => `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px">${items.map(([label,value])=>`<div style="background:#172a2b;border:1px solid #294b43;border-radius:12px;padding:12px"><small style="color:#a9c1b8">${esc(label)}</small><div style="font-size:19px;font-weight:700;margin-top:5px">${esc(value)}</div></div>`).join("")}</div>`;
+
+  async function post(path, body) {
+    const response = await fetch(API_BASE + path, {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,initData:tg.initData,installation_id:INSTALLATION_ID})});
+    let result;
+    try { result = await response.json(); } catch { throw new Error("The server returned an invalid response."); }
+    if (!response.ok || result.ok !== true) throw new Error(result.error || `Request failed (${response.status}).`);
+    return result;
+  }
+  function render(d) {
+    const u=d.users||{}, sec=d.security||{}, m=d.monetag||{}, p=d.payments||{}, t=d.tbcads||{}, r=d.referrals||{}, f=d.finance||{};
+    const revenue=(m.revenue||[]).reduce((sum,x)=>sum+Number(x.revenue||0),0);
+    const revCurrency=(m.revenue||[])[0]?.currency||"USD";
+    const paidUsdtUnits=(f.combined_paid_totals||[])
+      .filter(x=>String(x.currency||"").toUpperCase()==="USDT")
+      .reduce((sum,x)=>sum+Number(x.amount_units||0),0);
+    const paidUsdt=paidUsdtUnits/100000000;
+    const estimatedNet=revenue-paidUsdt;
+    let html=`<h3 style="color:#21e6a1">Business overview</h3>${countCards([
+      ["Registered users",u.total_users||0],["Registrations today",u.registrations_today||0],["Registrations · 7 days",u.registrations_last_7_days||0],["Active device bindings",sec.active_device_bindings||0],["Monetag ad revenue",`${revenue.toFixed(6)} ${revCurrency}`],["Total paid out",money(paidUsdtUnits,"USDT")],["Estimated net profit",`${estimatedNet.toFixed(6)} USD`]
+    ])}`;
+    html+=`<p style="color:#a9c1b8">Estimated net profit = Monetag advertising revenue minus successful user payouts. For this estimate, 1 USDT is treated as 1 USD. Operating expenses are excluded, and actual USDT market value may vary slightly. Only Monetag revenue is included.</p>`;
+    html+=rowsTable("Registration security",[{...sec}],Object.keys(sec).map(k=>({label:k.replaceAll("_"," "),value:x=>x[k]})));
+    html+=rowsTable("Monetag session statuses",m.sessions,[{label:"Status",value:x=>x.status},{label:"Sessions",value:x=>x.session_count},{label:"Reward units",value:x=>x.reward_units},{label:"Reward (USDT)",value:x=>money(x.reward_units)}]);
+    html+=rowsTable("All payment statuses",p.all_statuses,[{label:"Status",value:x=>x.status},{label:"Currency",value:x=>x.currency},{label:"Payments",value:x=>x.payment_count},{label:"Amount",value:x=>money(x.amount_units,x.currency)}]);
+    html+=rowsTable("Monetag payouts",m.payouts,[{label:"Status",value:x=>x.status},{label:"Currency",value:x=>x.currency},{label:"Payments",value:x=>x.payment_count},{label:"Amount",value:x=>money(x.amount_units,x.currency)}]);
+    html+=rowsTable("TBCAds Daily Bonus payouts",t.payouts,[{label:"Status",value:x=>x.status},{label:"Currency",value:x=>x.currency},{label:"Claims",value:x=>x.claim_count},{label:"Amount",value:x=>money(x.amount_units,x.currency)}]);
+    html+=rowsTable("Referral activity",[{...(r.statistics||{})}],Object.keys(r.statistics||{}).map(k=>({label:k.replaceAll("_"," "),value:x=>x[k]})));
+    html+=rowsTable("Referral rewards",r.payouts,[{label:"Status",value:x=>x.status},{label:"Currency",value:x=>x.currency},{label:"Rewards",value:x=>x.reward_count},{label:"Amount",value:x=>money(x.amount_units,x.currency)}]);
+    html+=rowsTable("Monetag revenue by month",m.monthly_revenue,[{label:"Month",value:x=>x.month},{label:"Currency",value:x=>x.currency},{label:"Impressions",value:x=>x.impressions},{label:"Revenue",value:x=>`${Number(x.revenue||0).toFixed(6)} ${x.currency}`}]);
+    html+=rowsTable("Monthly combined payouts",f.monthly_payouts,[{label:"Month",value:x=>x.month},{label:"Currency",value:x=>x.currency},{label:"Transactions",value:x=>x.payment_count},{label:"Amount",value:x=>money(x.amount_units,x.currency)}]);
+    html+=rowsTable("Daily payout breakdown",f.daily_payouts,[{label:"Date",value:x=>x.day},{label:"Category",value:x=>x.category},{label:"Currency",value:x=>x.currency},{label:"Transactions",value:x=>x.payment_count},{label:"Amount",value:x=>money(x.amount_units,x.currency)}]);
+    html+=rowsTable("Monetag revenue import coverage",m.revenue,[{label:"Currency",value:x=>x.currency},{label:"Reporting days",value:x=>x.reporting_days},{label:"Impressions",value:x=>x.impressions},{label:"Revenue",value:x=>`${Number(x.revenue||0).toFixed(6)} ${x.currency}`},{label:"First date",value:x=>x.first_report_date},{label:"Last date",value:x=>x.last_report_date}]);
+    output.innerHTML=html;
+  }
+  async function loadDashboard() {
+    if (!tg?.initData || !INSTALLATION_ID) { status.textContent="Administrator Telegram session unavailable."; return; }
+    refresh.disabled=true; status.textContent="Loading protected dashboard data...";
+    try { const result=await post("/admin/dashboard",{}); render(result.dashboard||{}); status.textContent=`Dashboard updated · ${new Date().toLocaleString()}`; }
+    catch(error) { status.textContent=error.message||"Unable to load dashboard."; }
+    finally { refresh.disabled=false; }
+  }
+  toggle.addEventListener("click",async()=>{content.hidden=!content.hidden;toggle.textContent=content.hidden?"OPEN DASHBOARD":"CLOSE DASHBOARD";if(!content.hidden) await loadDashboard();});
+  refresh.addEventListener("click",loadDashboard);
+  csvInput.addEventListener("change",async()=>{
+    const file=csvInput.files?.[0]; if(!file)return;
+    if(!/\.csv$/i.test(file.name)){status.textContent="Please select a file ending in .csv.";csvInput.value="";return;}
+    if(file.size>1024*1024){status.textContent="CSV exceeds the 1 MB limit.";csvInput.value="";return;}
+    status.textContent="Reading Monetag CSV...";
+    try {
+      const csv=await file.text();
+      const result=await post("/admin/monetag-revenue-import",{csv});
+      status.textContent=`Import successful. ${result.imported_records ?? "CSV rows"} imported. Refreshing dashboard...`;
+      await loadDashboard();
+    } catch(error) { status.textContent=error.message||"CSV import failed."; }
+    finally { csvInput.value=""; }
+  });
+})();
+
+/* TELEGRAM ADVERTISING MARKETPLACE — advertiser-facing Phase 1 UI */
+const MARKETPLACE_API = "https://rapid-ads-marketplace-staging.godwinjohn451.workers.dev/marketplace";
+const marketNavButton = document.getElementById("marketplaceNavButton");
+const marketType = document.getElementById("marketType");
+const marketDurationWrap = document.getElementById("marketDurationWrap");
+const marketDisclosureWrap = document.getElementById("marketDisclosureWrap");
+const marketCompletions = document.getElementById("marketCompletions");
+const marketBudget = document.getElementById("marketBudget");
+let marketplaceAdvertiserReady = false;
+function marketUsd(units) { return (Number(units || 0) / 100000000).toFixed(8) + " USDT"; }
+function marketEscape(value) { return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[ch])); }
+async function marketplacePost(path, payload={}) {
+  if (!tg?.initData) throw new Error("Open Rapid Ads inside Telegram to use the marketplace.");
+  const response = await rapidAdsFetch(MARKETPLACE_API + path, {method:"POST",body:JSON.stringify({...payload,initData:tg.initData})});
+  const data = await readResponse(response);
+  if (!response.ok || data.ok === false) throw new Error(data.error || "Marketplace request failed.");
+  return data;
+}
+function updateMarketPricing() {
+  const count = Math.max(0, Number(marketCompletions.value || 0));
+  marketBudget.textContent = (count * 0.002).toFixed(8) + " USDT";
+}
+function updateMarketType() {
+  const timed = marketType.value === "BOT" || marketType.value === "MINI_APP";
+  marketDurationWrap.hidden = !timed;
+  marketDisclosureWrap.hidden = !timed;
+}
+function renderMarketplaceDashboard(data) {
+  const wallet = data.wallet || {};
+  document.getElementById("marketWalletSummary").innerHTML = `<div class="network-details"><div class="detail">Available balance<strong>${marketUsd(wallet.available_units)}</strong></div><div class="detail">Reserved balance<strong>${marketUsd(wallet.reserved_units)}</strong></div></div>`;
+  const list = document.getElementById("marketCampaignList");
+  const campaigns = data.campaigns || [];
+  list.innerHTML = campaigns.length ? campaigns.map(c => `<div style="padding:12px 0;border-top:1px solid rgba(255,255,255,.1)"><strong>${marketEscape(c.title)}</strong><div class="email-description">${marketEscape(c.campaign_type)} · ${Number(c.max_completions)} completions · ${marketUsd(c.budget_units)} · <b>${marketEscape(c.status)}</b></div>${c.review_note ? `<div class="email-description">Review note: ${marketEscape(c.review_note)}</div>` : ""}</div>`).join("") : `<p class="email-description">No campaigns yet.</p>`;
+}
+async function loadMarketplaceDashboard() {
+  const status = document.getElementById("marketAccountStatus");
+  try {
+    const data = await marketplacePost("/dashboard");
+    if (!data.registered) { marketplaceAdvertiserReady = false; status.textContent = "No advertiser account yet. Register above to get started."; return; }
+    marketplaceAdvertiserReady = true;
+    status.textContent = `Advertiser account: ${data.advertiser.business_name || "Registered"} · ${data.advertiser.status}`;
+    renderMarketplaceDashboard(data);
+  } catch (error) { status.textContent = error.message; }
+}
+marketNavButton?.addEventListener("click", () => showAppSection("marketplace"));
+marketType?.addEventListener("change", updateMarketType);
+marketCompletions?.addEventListener("input", updateMarketPricing);
+updateMarketType(); updateMarketPricing();
+document.getElementById("marketRegisterButton")?.addEventListener("click", async () => {
+  const button = document.getElementById("marketRegisterButton"), status = document.getElementById("marketAccountStatus");
+  button.disabled = true; status.textContent = "Opening advertiser account...";
+  try {
+    const data = await marketplacePost("/advertiser", {business_name:document.getElementById("marketBusinessName").value.trim()});
+    marketplaceAdvertiserReady = true;
+    status.textContent = `Advertiser account ready · ${data.advertiser.status}. Available balance: ${marketUsd(data.wallet?.available_units)}.`;
+    await loadMarketplaceDashboard();
+  } catch (error) { status.textContent = error.message; }
+  finally { button.disabled = false; }
+});
+document.getElementById("marketCampaignForm")?.addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = document.getElementById("marketCreateButton"), status = document.getElementById("marketCampaignStatus");
+  if (!marketplaceAdvertiserReady) { status.textContent = "Please open your advertiser account first."; return; }
+  button.disabled = true; status.textContent = "Creating campaign draft...";
+  const type = marketType.value;
+  const payload = {campaign_type:type,title:document.getElementById("marketTitle").value.trim(),description:document.getElementById("marketDescription").value.trim(),telegram_url:document.getElementById("marketTelegramUrl").value.trim(),max_completions:Number(marketCompletions.value),duration_seconds:Number(document.getElementById("marketDuration").value),disclosure_accepted:(type === "BOT" || type === "MINI_APP") && document.getElementById("marketDisclosureAccepted").checked};
+  try {
+    const data = await marketplacePost("/campaign-create", payload);
+    status.textContent = `Draft created (${data.campaign_id}). It is not published. Funding and review submission will be available after FaucetPay Merchant API access is approved.`;
+    event.target.reset(); updateMarketType(); updateMarketPricing(); await loadMarketplaceDashboard();
+  } catch (error) { status.textContent = error.message; }
+  finally { button.disabled = false; }
+});
+document.getElementById("marketRefreshButton")?.addEventListener("click", loadMarketplaceDashboard);
+</script>
+
+</body>
+  </html>
