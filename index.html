@@ -516,6 +516,21 @@ main[hidden] {
     </div>
     <p id="adminDashboardStatus" role="status" aria-live="polite">Dashboard has not been loaded.</p>
     <div id="adminDashboardData"></div>
+
+    <section id="adminMarketplacePanel" style="margin-top:22px;padding:16px;border:1px solid #365a52;border-radius:14px;background:#0c171c">
+      <div style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+        <div><h3 style="margin:0;color:#21e6a1">Telegram Marketplace Admin</h3><p style="margin:6px 0 0;color:#a9c1b8">Review submitted campaigns and inspect drafts. Marketplace actions are protected by staging administrator authentication.</p></div>
+        <button id="adminMarketRefresh" type="button" class="main-button">REFRESH CAMPAIGNS</button>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0">
+        <label for="adminMarketStatusFilter" style="margin:0">Campaign status</label>
+        <select id="adminMarketStatusFilter" style="max-width:230px;background:#14252b;color:#e8f4f0;border:1px solid #45665d;border-radius:9px;padding:10px">
+          <option value="PENDING_REVIEW">Pending review</option><option value="DRAFT">Drafts</option><option value="ACTIVE">Active</option><option value="REJECTED">Rejected</option><option value="ALL">All campaigns</option>
+        </select>
+      </div>
+      <p id="adminMarketStatus" role="status" aria-live="polite" style="color:#a9c1b8">Campaign review queue has not been loaded.</p>
+      <div id="adminMarketCampaigns"></div>
+    </section>
   </div>
 </section>
 
@@ -2958,6 +2973,66 @@ function resetMarketplaceCampaignForm() {
   document.getElementById("marketCancelEditButton").hidden = true;
   document.getElementById("marketCampaignStatus").textContent = "Complete the form to create a campaign draft.";
 }
+
+
+/* STAGING TELEGRAM MARKETPLACE ADMIN REVIEW */
+(function () {
+  "use strict";
+  const ADMIN_ID = "6694470603";
+  const userId = String(tg?.initDataUnsafe?.user?.id || "");
+  const panel = document.getElementById("adminMarketplacePanel");
+  const refresh = document.getElementById("adminMarketRefresh");
+  const filter = document.getElementById("adminMarketStatusFilter");
+  const status = document.getElementById("adminMarketStatus");
+  const output = document.getElementById("adminMarketCampaigns");
+  if (!panel || !refresh || !filter || !status || !output) return;
+  if (!insideTelegram || userId !== ADMIN_ID) { panel.hidden = true; return; }
+
+  const API = "https://rapid-ads-marketplace-staging.godwinjohn451.workers.dev";
+  const esc = value => String(value ?? "—").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const money = units => (Number(units || 0) / 100000000).toFixed(8) + " USDT";
+  const date = seconds => seconds ? new Date(Number(seconds) * 1000).toLocaleString() : "—";
+
+  async function post(path, payload={}) {
+    if (!tg?.initData || !INSTALLATION_ID) throw new Error("Administrator Telegram session is unavailable.");
+    const response = await fetch(API + path, {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...payload,initData:tg.initData,installation_id:INSTALLATION_ID})});
+    let data; try { data = await response.json(); } catch { throw new Error("The staging API returned an invalid response."); }
+    if (!response.ok || data.ok !== true) throw new Error(data.error || `Request failed (${response.status}).`);
+    return data;
+  }
+
+  function renderCampaigns(rows) {
+    if (!rows.length) { output.innerHTML = '<p style="padding:14px;border:1px dashed #45665d;border-radius:10px;color:#a9c1b8">No campaigns found for this status.</p>'; return; }
+    output.innerHTML = rows.map(c => {
+      const timed = c.duration_seconds ? ` · ${esc(c.duration_seconds)} seconds` : "";
+      const review = c.review_note ? `<p style="color:#f4c46a;margin:8px 0">Review note: ${esc(c.review_note)}</p>` : "";
+      const actions = c.status === "PENDING_REVIEW" ? `<label for="admin-note-${esc(c.id)}">Review note (required for rejection)</label><textarea id="admin-note-${esc(c.id)}" rows="2" maxlength="500" placeholder="Optional approval note or rejection reason" style="width:100%;margin:6px 0 10px;background:#14252b;color:#e8f4f0;border:1px solid #45665d;border-radius:9px;padding:10px"></textarea><div style="display:flex;gap:9px;flex-wrap:wrap"><button type="button" data-review="APPROVE" data-id="${esc(c.id)}" style="background:#168653;color:#fff;border:0;border-radius:9px;padding:11px 16px;font-weight:700">✓ APPROVE & ACTIVATE</button><button type="button" data-review="REJECT" data-id="${esc(c.id)}" style="background:#b83d45;color:#fff;border:0;border-radius:9px;padding:11px 16px;font-weight:700">✕ REJECT</button></div>` : `<p style="color:#a9c1b8;margin:8px 0">No review action available for ${esc(c.status)} campaigns.</p>`;
+      return `<article style="padding:14px;margin:12px 0;border:1px solid #365a52;border-radius:12px;background:#101f25"><div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap"><strong style="font-size:16px">${esc(c.title)}</strong><span style="padding:5px 9px;border-radius:99px;background:${c.status==='PENDING_REVIEW'?'#674b16':c.status==='ACTIVE'?'#145c3b':'#263c45'};color:#fff;font-size:12px;font-weight:700">${esc(c.status)}</span></div><p style="margin:8px 0;color:#a9c1b8">${esc(c.campaign_type)} · ${esc(c.max_completions)} completions${timed} · ${money(c.budget_units)}</p><p style="margin:6px 0">${esc(c.description)}</p><p style="overflow-wrap:anywhere;margin:6px 0"><a href="${esc(c.telegram_url)}" target="_blank" rel="noopener noreferrer" style="color:#73baff">${esc(c.telegram_url)}</a></p><small style="color:#8ea99f">Campaign ID: ${esc(c.id)} · Advertiser Telegram ID: ${esc(c.advertiser_telegram_id)} · Created: ${esc(date(c.created_at))}</small>${review}${actions}</article>`;
+    }).join("");
+  }
+
+  async function load() {
+    refresh.disabled = true; status.textContent = "Loading campaigns from the staging Marketplace...";
+    try { const data = await post("/admin/marketplace-campaigns", {status:filter.value}); renderCampaigns(data.campaigns || []); status.textContent = `${(data.campaigns || []).length} campaign(s) loaded · ${new Date().toLocaleString()}`; }
+    catch (error) { status.textContent = error.message || "Unable to load Marketplace campaigns."; output.innerHTML = ""; }
+    finally { refresh.disabled = false; }
+  }
+
+  refresh.addEventListener("click", load);
+  filter.addEventListener("change", load);
+  output.addEventListener("click", async event => {
+    const button = event.target.closest("[data-review]"); if (!button) return;
+    const action = button.dataset.review, id = button.dataset.id;
+    const note = document.getElementById("admin-note-" + id)?.value.trim() || "";
+    if (action === "REJECT" && !note) { status.textContent = "Please enter a rejection reason before rejecting this campaign."; return; }
+    const prompt = action === "APPROVE" ? "Approve this campaign and activate it?" : "Reject this campaign? Any reserved campaign funds will be returned to the advertiser wallet.";
+    if (!window.confirm(prompt)) return;
+    button.disabled = true; status.textContent = action === "APPROVE" ? "Approving campaign..." : "Rejecting campaign...";
+    try { const result = await post("/admin/marketplace-campaign-review", {campaign_id:id,action,note}); status.textContent = `Campaign ${result.status.toLowerCase()}. Refreshing queue...`; await load(); }
+    catch (error) { status.textContent = error.message || "Campaign review failed."; button.disabled = false; }
+  });
+})();
+
 </script>
 
 </body>
