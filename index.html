@@ -1407,10 +1407,13 @@ async function verifyChannelMembership() {
     if (result.member === true && result.verified === true) {
       channelGateScreen.hidden = true;
       registrationScreen.hidden = false;
+      earnHero.hidden = true;
       earnScreen.hidden = true;
-      mainNavigation.hidden = false;
+      referralScreen.hidden = true;
+      // Marketplace navigation is intentionally available only from the
+      // earning dashboard, never from the FaucetPay email registration screen.
+      mainNavigation.hidden = true;
       emailRegisteredThisSession = false;
-      showAppSection("marketplace");
       emailStatus.textContent =
         "Your FaucetPay email has not been entered in this session.";
       emailStatus.className = "form-status";
