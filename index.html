@@ -903,6 +903,7 @@ main[hidden] {
   </main>
 
   <main id="marketplaceScreen" hidden>
+    <button class="secondary-button" id="marketplaceBackButton" type="button" style="margin:16px 0;width:100%">← BACK TO RAPID ADS</button>
     <section class="hero">
       <div class="hero-label">Rapid Ads Advertising Marketplace</div>
       <h1>Promote on Telegram 🚀</h1>
@@ -1262,16 +1263,19 @@ const referralScreen =
 function showAppSection(section) {
   const showingEarn = section === "earn";
   const showingReferrals = section === "referrals";
+  const showingMarketplace = section === "marketplace";
   earnHero.hidden = !showingEarn;
   earnScreen.hidden = !showingEarn;
   referralScreen.hidden = !showingReferrals;
   const market = document.getElementById("marketplaceScreen");
-  if (market) market.hidden = section !== "marketplace";
+  if (market) market.hidden = !showingMarketplace;
+  // Keep the earning/referral navigation out of the Marketplace workspace.
+  if (mainNavigation) mainNavigation.hidden = showingMarketplace;
   earnNavButton.classList.toggle("active", showingEarn);
   referralNavButton.classList.toggle("active", showingReferrals);
-  document.getElementById("marketplaceNavButton")?.classList.toggle("active", section === "marketplace");
+  document.getElementById("marketplaceNavButton")?.classList.toggle("active", showingMarketplace);
   if (showingReferrals) loadReferralDashboard();
-  if (section === "marketplace") loadMarketplaceDashboard();
+  if (showingMarketplace) loadMarketplaceDashboard();
 }
 
 earnNavButton.addEventListener("click", function() {
@@ -2870,6 +2874,7 @@ async function loadMarketplaceDashboard() {
   } catch (error) { status.textContent = error.message; }
 }
 marketNavButton?.addEventListener("click", () => showAppSection("marketplace"));
+document.getElementById("marketplaceBackButton")?.addEventListener("click", () => showAppSection("earn"));
 marketType?.addEventListener("change", updateMarketType);
 marketCompletions?.addEventListener("input", updateMarketPricing);
 updateMarketType(); updateMarketPricing();
