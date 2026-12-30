@@ -76,9 +76,14 @@ body{
 }
 .main-button:disabled{background:#293747;color:#8392a5;cursor:not-allowed}
 .secondary-button{
-  width:100%;border:1px solid var(--border);background:var(--card2);
-  color:var(--text);border-radius:12px;padding:13px;margin-top:12px;font-weight:bold;cursor:pointer
+  width:100%;border:1px solid rgba(96,165,250,.45);background:linear-gradient(135deg,#2563eb,#1d4ed8);
+  color:#fff;border-radius:12px;padding:13px;margin-top:12px;font-weight:800;cursor:pointer;
+  box-shadow:0 2px 8px rgba(29,78,216,.18)
 }
+.secondary-button:disabled{background:#293747;border-color:#3b4b60;color:#8392a5;cursor:not-allowed}
+.market-edit-button{width:auto;min-width:112px;padding:9px 13px;margin-top:9px;border:0;border-radius:9px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#211300;font-weight:800;cursor:pointer}
+.market-edit-button:disabled{background:#394354;color:#9aa6b5;cursor:not-allowed}
+.market-campaign-row{padding:12px 0;border-top:1px solid rgba(255,255,255,.1)}
 .email-description{color:var(--muted);font-size:12px;line-height:1.6;margin:10px 0 15px}
   .referral-box{
   background:rgba(33,230,161,.07);
@@ -929,13 +934,6 @@ main[hidden] {
       <div id="marketWalletSummary" class="email-description">Open your advertiser account to load your dashboard.</div>
       <p class="email-description">FaucetPay deposits are not yet available while Merchant API access is pending. Campaigns cannot be funded or submitted for review until deposits are enabled.</p>
       <div id="marketCampaignList"></div>
-      <section id="marketCampaignDetails" class="email-card" style="display:none;margin:14px 0;background:#101a2b" aria-live="polite">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-          <h3 style="margin:0">Campaign details</h3>
-          <button class="secondary-button" id="marketCampaignDetailsClose" type="button">← BACK TO CAMPAIGNS</button>
-        </div>
-        <div id="marketCampaignDetailsContent" style="margin-top:12px"></div>
-      </section>
       <button class="secondary-button" id="marketRefreshButton" type="button">↻ REFRESH MARKETPLACE</button>
     </section>
     <section class="email-card" style="margin-top:16px">
@@ -956,6 +954,7 @@ main[hidden] {
           <label style="display:flex;gap:9px;align-items:flex-start;font-size:12px"><input id="marketDisclosureAccepted" type="checkbox" style="margin-top:3px"> I understand and accept this verification limitation.</label>
         </div>
         <button class="main-button" id="marketCreateButton" type="submit">CREATE CAMPAIGN DRAFT</button>
+        <button class="secondary-button" id="marketCancelEditButton" type="button" hidden>✕ CANCEL EDITING</button>
       </form>
       <div id="marketCampaignStatus" class="form-status" role="status">Complete the form to create a campaign draft.</div>
     </section>
@@ -2848,6 +2847,7 @@ const marketDisclosureWrap = document.getElementById("marketDisclosureWrap");
 const marketCompletions = document.getElementById("marketCompletions");
 const marketBudget = document.getElementById("marketBudget");
 let marketplaceAdvertiserReady = false;
+let marketplaceEditingCampaignId = null;
 function marketUsd(units) { return (Number(units || 0) / 100000000).toFixed(8) + " USDT"; }
 function marketEscape(value) { return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[ch])); }
 async function marketplacePost(path, payload={}) {
@@ -2866,44 +2866,12 @@ function updateMarketType() {
   marketDurationWrap.hidden = !timed;
   marketDisclosureWrap.hidden = !timed;
 }
-let marketplaceCampaigns = [];
-function showMarketplaceCampaignDetails(campaignId) {
-  const campaign = marketplaceCampaigns.find(item => String(item.id) === String(campaignId));
-  if (!campaign) return;
-  const panel = document.getElementById("marketCampaignDetails");
-  const content = document.getElementById("marketCampaignDetailsContent");
-  const safeUrl = (() => {
-    try { const url = new URL(String(campaign.telegram_url || "")); return url.protocol === "https:" && (url.hostname === "t.me" || url.hostname.endsWith(".t.me")) ? url.href : ""; }
-    catch { return ""; }
-  })();
-  const row = (label, value) => `<div class="detail">${marketEscape(label)}<strong>${marketEscape(value ?? "—")}</strong></div>`;
-  content.innerHTML = `<h3>${marketEscape(campaign.title)}</h3>
-    <div class="network-details">
-      ${row("Category", campaign.campaign_type)}
-      ${row("Status", campaign.status)}
-      ${row("Completion target", `${Number(campaign.max_completions || 0)} completions`)}
-      ${row("Campaign budget", marketUsd(campaign.budget_units))}
-      ${row("User reward", marketUsd(campaign.reward_units))}
-      ${row("Required task time", campaign.duration_seconds == null ? "Not applicable" : `${Number(campaign.duration_seconds)} seconds`)}
-      ${row("Campaign ID", campaign.id)}
-      ${row("Created", campaign.created_at ? new Date(Number(campaign.created_at) * 1000).toLocaleString() : "—")}
-    </div>
-    <h4 style="margin:14px 0 6px">Description / task instructions</h4>
-    <p class="email-description" style="white-space:pre-wrap">${marketEscape(campaign.description || "No description provided.")}</p>
-    <h4 style="margin:14px 0 6px">Telegram destination</h4>
-    <p class="email-description" style="overflow-wrap:anywhere">${marketEscape(campaign.telegram_url || "—")}</p>
-    ${safeUrl ? `<a class="secondary-button" style="display:inline-block;text-decoration:none;text-align:center" href="${marketEscape(safeUrl)}" target="_blank" rel="noopener noreferrer">OPEN TELEGRAM LINK ↗</a>` : ""}
-    ${campaign.review_note ? `<h4 style="margin:14px 0 6px">Review note</h4><p class="email-description" style="white-space:pre-wrap">${marketEscape(campaign.review_note)}</p>` : ""}`;
-  panel.style.display = "block";
-  panel.scrollIntoView?.({behavior:"smooth",block:"nearest"});
-}
 function renderMarketplaceDashboard(data) {
   const wallet = data.wallet || {};
   document.getElementById("marketWalletSummary").innerHTML = `<div class="network-details"><div class="detail">Available balance<strong>${marketUsd(wallet.available_units)}</strong></div><div class="detail">Reserved balance<strong>${marketUsd(wallet.reserved_units)}</strong></div></div>`;
   const list = document.getElementById("marketCampaignList");
-  marketplaceCampaigns = Array.isArray(data.campaigns) ? data.campaigns : [];
-  document.getElementById("marketCampaignDetails").style.display = "none";
-  list.innerHTML = marketplaceCampaigns.length ? marketplaceCampaigns.map(c => `<div style="padding:12px 0;border-top:1px solid rgba(255,255,255,.1)"><strong>${marketEscape(c.title)}</strong><div class="email-description">${marketEscape(c.campaign_type)} · ${Number(c.max_completions)} completions · ${marketUsd(c.budget_units)} · <b>${marketEscape(c.status)}</b></div>${c.review_note ? `<div class="email-description">Review note: ${marketEscape(c.review_note)}</div>` : ""}<button class="secondary-button market-campaign-open" type="button" data-campaign-id="${marketEscape(c.id)}" style="margin-top:8px;width:100%">VIEW CAMPAIGN DETAILS</button></div>`).join("") : `<p class="email-description">No campaigns yet.</p>`;
+  const campaigns = data.campaigns || [];
+  list.innerHTML = campaigns.length ? campaigns.map(c => `<div class="market-campaign-row"><strong>${marketEscape(c.title)}</strong><div class="email-description">${marketEscape(c.campaign_type)} · ${Number(c.max_completions)} completions · ${marketUsd(c.budget_units)} · <b>${marketEscape(c.status)}</b></div>${c.review_note ? `<div class="email-description">Review note: ${marketEscape(c.review_note)}</div>` : ""}${c.status === "DRAFT" ? `<button type="button" class="market-edit-button" data-market-edit="${marketEscape(c.id)}">✎ EDIT DRAFT</button>` : `<div class="email-description">Editing is available only while a campaign is a draft.</div>`}</div>`).join("") : `<p class="email-description">No campaigns yet.</p>`;
 }
 async function loadMarketplaceDashboard() {
   const status = document.getElementById("marketAccountStatus");
@@ -2939,20 +2907,53 @@ document.getElementById("marketCampaignForm")?.addEventListener("submit", async 
   const type = marketType.value;
   const payload = {campaign_type:type,title:document.getElementById("marketTitle").value.trim(),description:document.getElementById("marketDescription").value.trim(),telegram_url:document.getElementById("marketTelegramUrl").value.trim(),max_completions:Number(marketCompletions.value),duration_seconds:Number(document.getElementById("marketDuration").value),disclosure_accepted:(type === "BOT" || type === "MINI_APP") && document.getElementById("marketDisclosureAccepted").checked};
   try {
-    const data = await marketplacePost("/campaign-create", payload);
-    status.textContent = `Draft created (${data.campaign_id}). It is not published. Funding and review submission will be available after FaucetPay Merchant API access is approved.`;
-    event.target.reset(); updateMarketType(); updateMarketPricing(); await loadMarketplaceDashboard();
+    const editingId = marketplaceEditingCampaignId;
+    const data = editingId
+      ? await marketplacePost("/campaign-update", {...payload,campaign_id:editingId})
+      : await marketplacePost("/campaign-create", payload);
+    status.textContent = editingId
+      ? `Draft updated (${editingId}). It remains unpublished.`
+      : `Draft created (${data.campaign_id}). It is not published. Funding and review submission will be available after FaucetPay Merchant API access is approved.`;
+    resetMarketplaceCampaignForm(); await loadMarketplaceDashboard();
   } catch (error) { status.textContent = error.message; }
   finally { button.disabled = false; }
 });
-document.getElementById("marketCampaignList")?.addEventListener("click", event => {
-  const button = event.target.closest("button.market-campaign-open");
-  if (button) showMarketplaceCampaignDetails(button.dataset.campaignId);
-});
-document.getElementById("marketCampaignDetailsClose")?.addEventListener("click", () => {
-  document.getElementById("marketCampaignDetails").style.display = "none";
-});
 document.getElementById("marketRefreshButton")?.addEventListener("click", loadMarketplaceDashboard);
+document.getElementById("marketCampaignList")?.addEventListener("click", async event => {
+  const button = event.target.closest("[data-market-edit]");
+  if (!button) return;
+  button.disabled = true;
+  try {
+    const data = await marketplacePost("/dashboard");
+    const campaign = (data.campaigns || []).find(item => item.id === button.dataset.marketEdit);
+    if (!campaign || campaign.status !== "DRAFT") throw new Error("This campaign is no longer an editable draft. Refresh the dashboard.");
+    marketplaceEditingCampaignId = campaign.id;
+    marketType.value = campaign.campaign_type;
+    document.getElementById("marketTitle").value = campaign.title || "";
+    document.getElementById("marketDescription").value = campaign.description || "";
+    document.getElementById("marketTelegramUrl").value = campaign.telegram_url || "";
+    document.getElementById("marketDuration").value = campaign.duration_seconds || 60;
+    marketCompletions.value = campaign.max_completions;
+    document.getElementById("marketDisclosureAccepted").checked = Number(campaign.disclosure_accepted) === 1;
+    updateMarketType(); updateMarketPricing();
+    const saveButton = document.getElementById("marketCreateButton");
+    saveButton.textContent = "SAVE DRAFT CHANGES";
+    document.getElementById("marketCancelEditButton").hidden = false;
+    document.getElementById("marketCampaignStatus").textContent = `Editing draft ${campaign.id}. Save your changes when ready.`;
+    document.getElementById("marketCampaignForm").scrollIntoView({behavior:"smooth",block:"start"});
+  } catch (error) {
+    document.getElementById("marketCampaignStatus").textContent = error.message;
+  } finally { button.disabled = false; }
+});
+document.getElementById("marketCancelEditButton")?.addEventListener("click", () => resetMarketplaceCampaignForm());
+function resetMarketplaceCampaignForm() {
+  marketplaceEditingCampaignId = null;
+  const form = document.getElementById("marketCampaignForm");
+  form.reset(); updateMarketType(); updateMarketPricing();
+  document.getElementById("marketCreateButton").textContent = "CREATE CAMPAIGN DRAFT";
+  document.getElementById("marketCancelEditButton").hidden = true;
+  document.getElementById("marketCampaignStatus").textContent = "Complete the form to create a campaign draft.";
+}
 </script>
 
 </body>
