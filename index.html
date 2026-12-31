@@ -954,6 +954,7 @@ main[hidden] {
         <input class="email-input" id="marketDepositAmount" type="number" min="1" step="0.00000001" value="1.00000000" inputmode="decimal">
         <button class="main-button" id="marketDepositButton" type="button" disabled>DEPOSITS DISABLED</button>
         <button class="secondary-button" id="marketDepositDraftButton" type="button" hidden style="margin-top:8px">CREATE TEST DEPOSIT DRAFT</button>
+        <button class="secondary-button" id="marketDepositReplayButton" type="button" hidden style="margin-top:8px">RUN IDEMPOTENCY REPLAY TEST</button>
         <div id="marketDepositStatus" class="form-status" role="status">Deposits remain disabled until staging checks are complete.</div>
         <div id="marketDepositHistory"></div>
       </section>
@@ -2905,6 +2906,8 @@ function renderMarketplaceDashboard(data) {
   if (depositButton) { depositButton.disabled = !data.deposits_enabled; depositButton.textContent = data.deposits_enabled ? "CONTINUE TO FAUCETPAY" : "DEPOSITS DISABLED"; }
   const testDraftButton = document.getElementById("marketDepositDraftButton");
   if (testDraftButton) testDraftButton.hidden = data.deposit_test_mode !== true;
+  const replayButton = document.getElementById("marketDepositReplayButton");
+  if (replayButton) replayButton.hidden = data.deposit_test_mode !== true;
   const history = document.getElementById("marketDepositHistory");
   if (history) { const rows = data.deposits || []; history.innerHTML = rows.length ? `<h4>Recent deposits</h4>` + rows.map(d => `<div class="email-description">${marketEscape(marketUsd(d.amount_units))} · <b>${marketEscape(d.status)}</b> · ${new Date(Number(d.created_at)*1000).toLocaleString()}</div>`).join("") : `<p class="email-description">No deposits yet.</p>`; }
   document.getElementById("marketWalletSummary").innerHTML = `<div class="network-details"><div class="detail">Available balance<strong>${marketUsd(wallet.available_units)}</strong></div><div class="detail">Reserved balance<strong>${marketUsd(wallet.reserved_units)}</strong></div></div>`;
@@ -2983,6 +2986,32 @@ document.getElementById("marketDepositDraftButton")?.addEventListener("click", a
     await loadMarketplaceDashboard();
   } catch(error) { status.textContent = error.message || "Unable to create test deposit draft."; }
   finally { button.disabled = false; }
+});
+
+document.getElementById("marketDepositReplayButton")?.addEventListener("click", async () => {
+  const button = document.getElementById("marketDepositReplayButton");
+  const status = document.getElementById("marketDepositStatus");
+  if (button.disabled) return;
+  button.disabled = true;
+  const amount = String(document.getElementById("marketDepositAmount").value || "").trim();
+  try {
+    if (!/^[0-9]+(?:\.[0-9]{1,8})?$/.test(amount) || Number(amount) < 1) {
+      throw new Error("Minimum deposit is 1 USDT. Use up to 8 decimal places.");
+    }
+    const replayKey = newMarketplaceDepositDraftIdempotencyKey();
+    status.textContent = "Sending the same test request twice to verify backend idempotency...";
+    const payload = {amount, idempotency_key:replayKey};
+    const first = await marketplacePost("/deposit-draft", payload);
+    const second = await marketplacePost("/deposit-draft", payload);
+    const passed = first.deposit_id === second.deposit_id && first.status === "CREATED" && second.status === "CREATED" && second.reused === true;
+    if (!passed) throw new Error("Idempotency replay did not return the same existing draft. First: " + String(first.deposit_id) + "; second: " + String(second.deposit_id));
+    status.textContent = `IDEMPOTENCY TEST PASSED · Both requests returned ${first.deposit_id} (${first.amount} USDT). Second request reused the existing draft. No checkout was opened and no wallet funds were credited.`;
+    await loadMarketplaceDashboard();
+  } catch (error) {
+    status.textContent = "IDEMPOTENCY TEST FAILED · " + (error.message || "Unable to complete replay test.");
+  } finally {
+    button.disabled = false;
+  }
 });
 
 document.getElementById("marketDepositButton")?.addEventListener("click", async () => {
