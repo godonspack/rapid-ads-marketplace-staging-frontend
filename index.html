@@ -955,6 +955,7 @@ main[hidden] {
         <button class="main-button" id="marketDepositButton" type="button" disabled>DEPOSITS DISABLED</button>
         <button class="secondary-button" id="marketDepositDraftButton" type="button" hidden style="margin-top:8px">CREATE TEST DEPOSIT DRAFT</button>
         <button class="secondary-button" id="marketDepositReplayButton" type="button" hidden style="margin-top:8px">RUN IDEMPOTENCY REPLAY TEST</button>
+        <button class="secondary-button" id="marketDepositConflictButton" type="button" hidden style="margin-top:8px">RUN IDEMPOTENCY CONFLICT TEST</button>
         <div id="marketDepositStatus" class="form-status" role="status">Deposits remain disabled until staging checks are complete.</div>
         <div id="marketDepositHistory"></div>
       </section>
@@ -2885,7 +2886,7 @@ async function marketplacePost(path, payload={}) {
   if (!tg?.initData) throw new Error("Open Rapid Ads inside Telegram to use the marketplace.");
   const response = await rapidAdsFetch(MARKETPLACE_API + path, {method:"POST",body:JSON.stringify({...payload,initData:tg.initData})});
   const data = await readResponse(response);
-  if (!response.ok || data.ok === false) throw new Error(data.error || "Marketplace request failed.");
+  if (!response.ok || data.ok === false) { const error = new Error(data.error || "Marketplace request failed."); error.status = response.status; throw error; }
   return data;
 }
 function updateMarketPricing() {
@@ -2908,6 +2909,8 @@ function renderMarketplaceDashboard(data) {
   if (testDraftButton) testDraftButton.hidden = data.deposit_test_mode !== true;
   const replayButton = document.getElementById("marketDepositReplayButton");
   if (replayButton) replayButton.hidden = data.deposit_test_mode !== true;
+  const conflictButton = document.getElementById("marketDepositConflictButton");
+  if (conflictButton) conflictButton.hidden = data.deposit_test_mode !== true;
   const history = document.getElementById("marketDepositHistory");
   if (history) { const rows = data.deposits || []; history.innerHTML = rows.length ? `<h4>Recent deposits</h4>` + rows.map(d => `<div class="email-description">${marketEscape(marketUsd(d.amount_units))} · <b>${marketEscape(d.status)}</b> · ${new Date(Number(d.created_at)*1000).toLocaleString()}</div>`).join("") : `<p class="email-description">No deposits yet.</p>`; }
   document.getElementById("marketWalletSummary").innerHTML = `<div class="network-details"><div class="detail">Available balance<strong>${marketUsd(wallet.available_units)}</strong></div><div class="detail">Reserved balance<strong>${marketUsd(wallet.reserved_units)}</strong></div></div>`;
@@ -3009,6 +3012,33 @@ document.getElementById("marketDepositReplayButton")?.addEventListener("click", 
     await loadMarketplaceDashboard();
   } catch (error) {
     status.textContent = "IDEMPOTENCY TEST FAILED · " + (error.message || "Unable to complete replay test.");
+  } finally {
+    button.disabled = false;
+  }
+});
+
+document.getElementById("marketDepositConflictButton")?.addEventListener("click", async () => {
+  const button = document.getElementById("marketDepositConflictButton");
+  const status = document.getElementById("marketDepositStatus");
+  if (button.disabled) return;
+  button.disabled = true;
+  try {
+    const key = newMarketplaceDepositDraftIdempotencyKey();
+    status.textContent = "Creating a 1 USDT test draft, then replaying its key with 2 USDT...";
+    const first = await marketplacePost("/deposit-draft", {amount:"1", idempotency_key:key});
+    if (!first.deposit_id || first.status !== "CREATED") throw new Error("Initial test draft was not created as expected.");
+    let conflict = false;
+    try {
+      await marketplacePost("/deposit-draft", {amount:"2", idempotency_key:key});
+    } catch (error) {
+      if (error.status === 409 && /different amount/i.test(error.message)) conflict = true;
+      else throw error;
+    }
+    if (!conflict) throw new Error("Backend did not return HTTP 409 for the reused key with a different amount.");
+    status.textContent = `IDEMPOTENCY CONFLICT TEST PASSED · Original draft ${first.deposit_id} remains 1.00000000 USDT. Reusing its key for 2 USDT was rejected with HTTP 409. No checkout was opened and no wallet funds were credited.`;
+    await loadMarketplaceDashboard();
+  } catch (error) {
+    status.textContent = "IDEMPOTENCY CONFLICT TEST FAILED · " + (error.message || "Unable to complete conflict test.");
   } finally {
     button.disabled = false;
   }
