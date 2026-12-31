@@ -2872,6 +2872,11 @@ const marketDisclosureWrap = document.getElementById("marketDisclosureWrap");
 const marketCompletions = document.getElementById("marketCompletions");
 const marketBudget = document.getElementById("marketBudget");
 let marketplaceAdvertiserReady = false;
+let marketplaceDepositDraftIdempotencyKey = null;
+function newMarketplaceDepositDraftIdempotencyKey() {
+  if (globalThis.crypto?.randomUUID) return `mdtest_${crypto.randomUUID()}`;
+  return `mdtest_${Date.now()}_${Math.random().toString(36).slice(2)}_${Math.random().toString(36).slice(2)}`;
+}
 let marketplaceEditingCampaignId = null;
 function marketUsd(units) { return (Number(units || 0) / 100000000).toFixed(8) + " USDT"; }
 function marketEscape(value) { return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[ch])); }
@@ -2967,8 +2972,14 @@ document.getElementById("marketDepositDraftButton")?.addEventListener("click", a
   try {
     const amount = String(document.getElementById("marketDepositAmount").value || "").trim();
     if (!/^[0-9]+(?:\.[0-9]{1,8})?$/.test(amount) || Number(amount) < 1) throw new Error("Minimum deposit is 1 USDT. Use up to 8 decimal places.");
-    const result = await marketplacePost("/deposit-draft", {amount});
-    status.textContent = `Test draft ${result.deposit_id} created (${result.amount} USDT). No FaucetPay checkout was opened and no wallet funds were credited.`;
+    if (!marketplaceDepositDraftIdempotencyKey) marketplaceDepositDraftIdempotencyKey = newMarketplaceDepositDraftIdempotencyKey();
+    const result = await marketplacePost("/deposit-draft", {amount,idempotency_key:marketplaceDepositDraftIdempotencyKey});
+    // Clear only after the server confirms success. If the response is lost,
+    // the next retry reuses the same key and returns the already-created draft.
+    marketplaceDepositDraftIdempotencyKey = null;
+    status.textContent = result.reused
+      ? `Existing test draft ${result.deposit_id} returned (${result.amount} USDT). No FaucetPay checkout was opened and no wallet funds were credited.`
+      : `Test draft ${result.deposit_id} created (${result.amount} USDT). No FaucetPay checkout was opened and no wallet funds were credited.`;
     await loadMarketplaceDashboard();
   } catch(error) { status.textContent = error.message || "Unable to create test deposit draft."; }
   finally { button.disabled = false; }
