@@ -520,7 +520,10 @@ main[hidden] {
     <section id="adminMarketplacePanel" style="margin-top:22px;padding:16px;border:1px solid #365a52;border-radius:14px;background:#0c171c">
       <div style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap">
         <div><h3 style="margin:0;color:#21e6a1">Telegram Marketplace Admin</h3><p style="margin:6px 0 0;color:#a9c1b8">Review submitted campaigns and inspect drafts. Marketplace actions are protected by staging administrator authentication.</p></div>
-        <button id="adminMarketRefresh" type="button" class="main-button">REFRESH CAMPAIGNS</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button id="adminMarketAtomicTest" type="button" class="secondary-button">RUN ATOMIC CREDIT TESTS</button>
+          <button id="adminMarketRefresh" type="button" class="main-button">REFRESH CAMPAIGNS</button>
+        </div>
       </div>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0">
         <label for="adminMarketStatusFilter" style="margin:0">Campaign status</label>
@@ -529,6 +532,7 @@ main[hidden] {
         </select>
       </div>
       <p id="adminMarketStatus" role="status" aria-live="polite" style="color:#a9c1b8">Campaign review queue has not been loaded.</p>
+      <div id="adminMarketAtomicTestResults" role="status" aria-live="polite" style="margin:10px 0;padding:12px;border:1px solid #365a52;border-radius:10px;background:#101d25;display:none"></div>
       <div id="adminMarketCampaigns"></div>
     </section>
   </div>
@@ -2796,6 +2800,8 @@ if (dailyBonusButton && dailyBonusStatus) {
   const status = document.getElementById("adminDashboardStatus");
   const output = document.getElementById("adminDashboardData");
   const csvInput = document.getElementById("monetagCsvFile");
+  const atomicTestButton = document.getElementById("adminMarketAtomicTest");
+  const atomicTestResults = document.getElementById("adminMarketAtomicTestResults");
   if (!panel || !toggle || !content || !refresh || !status || !output || !csvInput) return;
   if (!insideTelegram || userId !== ADMIN_ID) return;
   panel.style.display = "block";
@@ -2847,6 +2853,47 @@ if (dailyBonusButton && dailyBonusStatus) {
     try { const result=await post("/admin/dashboard",{}); render(result.dashboard||{}); status.textContent=`Dashboard updated · ${new Date().toLocaleString()}`; }
     catch(error) { status.textContent=error.message||"Unable to load dashboard."; }
     finally { refresh.disabled=false; }
+  }
+  if (atomicTestButton && atomicTestResults) {
+    atomicTestButton.addEventListener("click", async () => {
+      if (!tg?.initData || !INSTALLATION_ID) {
+        atomicTestResults.style.display = "block";
+        atomicTestResults.textContent = "Administrator Telegram session unavailable. Open Rapid Ads inside Telegram.";
+        return;
+      }
+      atomicTestButton.disabled = true;
+      atomicTestResults.style.display = "block";
+      atomicTestResults.textContent = "Running isolated D1 atomic-credit tests. No FaucetPay request or live marketplace wallet operation will be made...";
+      try {
+        const response = await fetch(STAGING_API_BASE + "/admin/marketplace-atomic-credit-test", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ initData: tg.initData, installation_id: INSTALLATION_ID })
+        });
+        let result;
+        try { result = await response.json(); }
+        catch { throw new Error("The staging Worker returned an invalid response."); }
+        const rows = Array.isArray(result.results) ? result.results : [];
+        const labels = {
+          successful_credit: "Successful credit",
+          wallet_failure_rolls_back: "Wallet failure rolls back",
+          ledger_failure_rolls_back: "Ledger failure rolls back",
+          duplicate_credit_blocked: "Duplicate credit blocked",
+          concurrent_credit_single_winner: "Concurrent credit has one winner"
+        };
+        const safe = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+        const summary = `<strong style="color:${result.ok === true ? "#21e6a1" : "#ffb86b"}">Atomic-credit tests: ${safe(result.passed ?? 0)}/${safe(result.total ?? 5)} passed</strong>`;
+        const details = rows.map(row => `<div style="display:flex;gap:9px;flex-wrap:wrap;padding:7px 0;border-top:1px solid #29433d"><strong style="color:${row.result === "PASS" ? "#21e6a1" : "#ff8585"}">${safe(row.result)}</strong><span>${safe(labels[row.test] || row.test)}</span><small style="color:#a9c1b8">${safe(typeof row.detail === "string" ? row.detail : JSON.stringify(row.detail ?? ""))}</small></div>`).join("");
+        const safety = `<p style="margin:8px 0 0;color:#a9c1b8;font-size:12px">FaucetPay contacted: ${safe(result.faucetpay_contacted === false ? "No" : "Not confirmed")} · Live marketplace tables touched: ${safe(result.live_marketplace_tables_touched === false ? "No" : "Not confirmed")} · Isolated test tables only: ${safe(result.isolated_tables_only === true ? "Yes" : "Not confirmed")}</p>`;
+        atomicTestResults.innerHTML = summary + details + safety;
+        if (!response.ok || result.ok !== true) throw new Error(result.error || `Test run incomplete (${response.status}).`);
+      } catch (error) {
+        const message = safe(error.message || "Unable to run atomic-credit tests.");
+        atomicTestResults.innerHTML += `<p style="color:#ffb86b;margin:8px 0 0">${message}</p>`;
+      } finally {
+        atomicTestButton.disabled = false;
+      }
+    });
   }
   toggle.addEventListener("click",async()=>{content.hidden=!content.hidden;toggle.textContent=content.hidden?"OPEN DASHBOARD":"CLOSE DASHBOARD";if(!content.hidden) await loadDashboard();});
   refresh.addEventListener("click",loadDashboard);
