@@ -654,12 +654,6 @@ main[hidden] {
     <button class="secondary-button" id="verifyChannelButton" type="button">
       VERIFY MEMBERSHIP
     </button>
-    <div class="referral-box" style="margin-top:16px;border-color:rgba(33,230,161,.35)">
-      <h3>📣 Marketplace testing</h3>
-      <p class="email-description">Open the Advertising Marketplace directly in this staging build. Channel membership is not required for Marketplace access. Telegram authentication and Marketplace administrator security checks still apply.</p>
-      <button class="main-button" id="stagingMarketplaceButton" type="button">🚀 OPEN ADVERTISING MARKETPLACE</button>
-      <div id="stagingMarketplaceStatus" class="form-status" role="status" aria-live="polite">Staging Marketplace access only.</div>
-    </div>
     <div id="channelStatus" class="form-status" aria-live="polite">
       Checking your channel membership...
     </div>
@@ -1024,11 +1018,6 @@ main[hidden] {
       <label class="email-description" for="marketAdminStatusFilter">Campaign status</label>
       <select class="email-input" id="marketAdminStatusFilter"><option value="PENDING_REVIEW">Pending review</option><option value="ACTIVE">Active</option><option value="PAUSED">Paused</option><option value="REJECTED">Rejected</option><option value="COMPLETED">Completed</option><option value="CANCELLED">Cancelled</option><option value="DRAFT">Drafts</option><option value="ALL">All campaigns</option></select>
       <button class="secondary-button" id="marketAdminRefreshButton" type="button" style="width:100%;margin:8px 0">↻ REFRESH CAMPAIGNS</button>
-      <section style="margin:12px 0;padding:12px;border:1px solid rgba(33,230,161,.35);border-radius:12px">
-        <h3 style="margin-top:0">Staging test wallet credit</h3>
-        <p class="email-description">Apply one synthetic 0.4 USDT credit to the authenticated administrator's advertiser wallet. This control works only when the staging Worker explicitly enables it; it does not initiate a real deposit.</p>
-        <button class="secondary-button" id="marketAdminTestCreditButton" type="button" style="width:100%">CREDIT 0.4 USDT (STAGING TEST ONLY)</button>
-      </section>
       <div id="marketAdminStatus" class="form-status" role="status" aria-live="polite">Verifying administrator access...</div>
       <div id="marketAdminCampaignList"></div>
       <section style="margin-top:18px;padding:12px;border:1px solid rgba(255,255,255,.10);border-radius:12px">
@@ -1504,25 +1493,6 @@ referralNavButton.addEventListener("click", function() {
 
 marketplaceNavButton.addEventListener("click", function() {
   showAppSection("marketplace");
-});
-
-/* STAGING-ONLY MARKETPLACE ENTRY: bypasses only the client-side channel gate.
-   Marketplace API requests still require Telegram initData and backend checks. */
-let stagingMarketplaceEntryActive = false;
-document.getElementById("stagingMarketplaceButton")?.addEventListener("click", function() {
-  const status = document.getElementById("stagingMarketplaceStatus");
-  if (!tg?.initData) {
-    status.textContent = "Please open this staging app inside Telegram to authenticate.";
-    status.className = "form-status error";
-    return;
-  }
-  stagingMarketplaceEntryActive = true;
-  channelGateScreen.hidden = true;
-  registrationScreen.hidden = true;
-  mainNavigation.hidden = true;
-  showAppSection("marketplace");
-  status.textContent = "Marketplace opened. Telegram authentication and backend security remain enabled.";
-  status.className = "form-status";
 });
 
 let monetagBusy = false;
@@ -3278,7 +3248,6 @@ if (dailyBonusButton && dailyBonusStatus) {
 /* TELEGRAM ADVERTISING MARKETPLACE — advertiser-facing Phase 1 UI */
 // Production Marketplace API; deploy the matching Marketplace routes before enabling this UI.
 const MARKETPLACE_API = "https://rapid-ads-marketplace-staging.godwinjohn451.workers.dev/marketplace";
-const MARKETPLACE_ADMIN_API = "https://rapid-ads-marketplace-staging.godwinjohn451.workers.dev";
 const marketNavButton = document.getElementById("marketplaceNavButton");
 const marketType = document.getElementById("marketType");
 const marketDurationWrap = document.getElementById("marketDurationWrap");
@@ -3317,7 +3286,7 @@ function renderMarketplaceDashboard(data) {
   document.getElementById("marketWalletSummary").innerHTML = `<div class="network-details"><div class="detail">Available balance<strong>${marketUsd(wallet.available_units)}</strong></div><div class="detail">Reserved balance<strong>${marketUsd(wallet.reserved_units)}</strong></div></div>`;
   const list = document.getElementById("marketCampaignList");
   const campaigns = data.campaigns || [];
-  list.innerHTML = campaigns.length ? campaigns.map(c => `<div class="market-campaign-row"><strong>${marketEscape(c.title)}</strong><div class="email-description">${marketEscape(c.campaign_type)} · ${Number(c.max_completions)} completions · ${marketUsd(c.budget_units)} · <b>${marketEscape(c.status)}</b></div>${c.review_note ? `<div class="email-description">Review note: ${marketEscape(c.review_note)}</div>` : ""}${c.status === "DRAFT" ? `<button type="button" class="market-edit-button" data-market-edit="${marketEscape(c.id)}">✎ EDIT DRAFT</button>${Number(wallet.available_units||0) >= Number(c.budget_units||0) ? `<button type="button" class="market-edit-button" data-market-submit="${marketEscape(c.id)}">↗ SUBMIT FOR ADMIN REVIEW</button>` : `<div class="email-description">Deposit ${marketUsd(Math.max(0,Number(c.budget_units||0)-Number(wallet.available_units||0)))} more to fund this campaign. Submission will reserve the full ${marketUsd(c.budget_units)} budget.</div>`}` : `<div class="email-description">This campaign is no longer an editable draft.</div>`}</div>`).join("") : `<p class="email-description">No campaigns yet.</p>`;
+  list.innerHTML = campaigns.length ? campaigns.map(c => `<div class="market-campaign-row"><strong>${marketEscape(c.title)}</strong><div class="email-description">${marketEscape(c.campaign_type)} · ${Number(c.max_completions)} completions · ${marketUsd(c.budget_units)} · <b>${marketEscape(c.status)}</b></div>${c.review_note ? `<div class="email-description">Review note: ${marketEscape(c.review_note)}</div>` : ""}${c.status === "DRAFT" ? `<button type="button" class="market-edit-button" data-market-edit="${marketEscape(c.id)}">✎ EDIT DRAFT</button><button type="button" class="market-edit-button" data-market-delete="${marketEscape(c.id)}">DELETE DRAFT</button>${Number(wallet.available_units||0) >= Number(c.budget_units||0) ? `<button type="button" class="market-edit-button" data-market-submit="${marketEscape(c.id)}">↗ SUBMIT FOR ADMIN REVIEW</button>` : `<div class="email-description">Deposit ${marketUsd(Math.max(0,Number(c.budget_units||0)-Number(wallet.available_units||0)))} more to fund this campaign. Submission will reserve the full ${marketUsd(c.budget_units)} budget.</div>`}` : ["REJECTED"].includes(c.status) ? `<button type="button" class="market-edit-button" data-market-delete="${marketEscape(c.id)}">DELETE CAMPAIGN</button>` : ["ACTIVE","PAUSED","COMPLETED"].includes(c.status) ? `<button type="button" class="market-edit-button" data-market-topup="${marketEscape(c.id)}">＋ ADD FUNDS</button><div class="email-description">Add funds at ${marketUsd(200000)} per additional completion. Duration surcharge is not charged again.</div>` : `<div class="email-description">This campaign has no advertiser actions available.</div>`}</div>`).join("") : `<p class="email-description">No campaigns yet.</p>`;
 }
 async function loadMarketplaceDashboard() {
   const status = document.getElementById("marketAccountStatus");
@@ -3338,20 +3307,7 @@ async function loadMarketplaceDashboard() {
   }
 }
 marketNavButton?.addEventListener("click", () => showAppSection("marketplace"));
-document.getElementById("marketplaceBackButton")?.addEventListener("click", () => {
-  if (stagingMarketplaceEntryActive) {
-    stagingMarketplaceEntryActive = false;
-    marketplaceScreen.hidden = true;
-    earnHero.hidden = true;
-    earnScreen.hidden = true;
-    referralScreen.hidden = true;
-    mainNavigation.hidden = true;
-    registrationScreen.hidden = true;
-    channelGateScreen.hidden = false;
-  } else {
-    showAppSection("earn");
-  }
-});
+document.getElementById("marketplaceBackButton")?.addEventListener("click", () => showAppSection("earn"));
 marketType?.addEventListener("change", () => { updateMarketType(); updateMarketPricing(); });
 marketCompletions?.addEventListener("input", updateMarketPricing);
 document.getElementById("marketDuration")?.addEventListener("input", updateMarketPricing);
@@ -3425,6 +3381,27 @@ document.getElementById("marketRefreshButton")?.addEventListener("click", async 
   }
 });
 document.getElementById("marketCampaignList")?.addEventListener("click", async event => {
+  const deleteButton = event.target.closest("[data-market-delete]");
+  if (deleteButton) {
+    if (!confirm("Delete this campaign from your dashboard? Financial and audit records will be retained.")) return;
+    deleteButton.disabled = true;
+    try { const r = await marketplacePost("/campaign-delete", {campaign_id:deleteButton.dataset.marketDelete}); document.getElementById("marketCampaignStatus").textContent = r.message || "Campaign deleted."; await loadMarketplaceDashboard(); }
+    catch(e) { document.getElementById("marketCampaignStatus").textContent = e.message || "Unable to delete campaign."; deleteButton.disabled = false; }
+    return;
+  }
+  const topupButton = event.target.closest("[data-market-topup]");
+  if (topupButton) {
+    const raw = prompt("How many additional completions would you like to fund? Minimum 1. Each completion costs 0.002 USDT.");
+    if (raw === null) return;
+    const count = Number(raw);
+    if (!Number.isSafeInteger(count) || count < 1 || count > 100000) { alert("Enter a whole number from 1 to 100,000."); return; }
+    const amount = count * 0.002;
+    if (!confirm(`Reserve ${amount.toFixed(8)} USDT for ${count} additional completions?`)) return;
+    topupButton.disabled = true;
+    try { const r = await marketplacePost("/campaign-add-funds", {campaign_id:topupButton.dataset.marketTopup,additional_completions:count}); document.getElementById("marketCampaignStatus").textContent = r.message || "Additional campaign funds reserved."; await loadMarketplaceDashboard(); }
+    catch(e) { document.getElementById("marketCampaignStatus").textContent = e.message || "Unable to add campaign funds."; topupButton.disabled = false; }
+    return;
+  }
   const submitButton = event.target.closest("[data-market-submit]");
   if (submitButton) {
     submitButton.disabled = true;
@@ -3482,11 +3459,9 @@ const marketAdminPanel = document.getElementById("marketAdminPanel");
 const marketAdminStatus = document.getElementById("marketAdminStatus");
 const marketAdminList = document.getElementById("marketAdminCampaignList");
 let marketAdminAuthorized = false;
-// Staging: keep the admin entry discoverable; the Worker remains the authority.
-marketAdminEntry.hidden = false;
 async function marketplaceAdminPost(path, payload={}) {
   if (!tg?.initData || !INSTALLATION_ID) throw new Error("Open Rapid Ads inside Telegram on your registered administrator device.");
-  const response = await rapidAdsFetch(MARKETPLACE_ADMIN_API + path, {method:"POST",body:JSON.stringify({...payload,initData:tg.initData,installation_id:INSTALLATION_ID})});
+  const response = await rapidAdsFetch(API_BASE + path, {method:"POST",body:JSON.stringify({...payload,initData:tg.initData,installation_id:INSTALLATION_ID})});
   const data = await readResponse(response);
   if (!response.ok || data.ok !== true) { const error = new Error(data.error || `Administrator request failed (${response.status}).`); error.status=response.status; throw error; }
   return data;
@@ -3502,13 +3477,13 @@ function renderMarketAdminCampaigns(rows) {
 async function loadMarketAdminCampaigns() {
   marketAdminStatus.textContent="Loading campaigns...";
   try { const data=await marketplaceAdminPost("/admin/marketplace-campaigns",{status:document.getElementById("marketAdminStatusFilter").value}); renderMarketAdminCampaigns(data.campaigns||[]); marketAdminStatus.textContent=`Loaded ${(data.campaigns||[]).length} campaign(s).`; marketAdminAuthorized=true; marketAdminEntry.hidden=false; }
-  catch(error) { marketAdminStatus.textContent=error.message; marketAdminList.innerHTML=""; marketAdminAuthorized=false; }
+  catch(error) { marketAdminStatus.textContent=error.message; marketAdminList.innerHTML=""; if(error.status===401||error.status===403){marketAdminAuthorized=false;marketAdminEntry.hidden=true;marketAdminPanel.hidden=true;} }
 }
 async function probeMarketAdminAccess() {
   try { await marketplaceAdminPost("/admin/marketplace-campaigns",{status:"PENDING_REVIEW"}); marketAdminAuthorized=true; marketAdminEntry.hidden=false; }
-  catch(error) { marketAdminAuthorized=false; marketAdminEntry.hidden=false; }
+  catch(error) { marketAdminAuthorized=false; marketAdminEntry.hidden=true; marketAdminPanel.hidden=true; }
 }
-document.getElementById("marketAdminOpenButton")?.addEventListener("click",async()=>{ marketAdminPanel.hidden=false; marketAdminEntry.hidden=true; await loadMarketAdminCampaigns(); marketAdminPanel.scrollIntoView({behavior:"smooth",block:"start"}); });
+document.getElementById("marketAdminOpenButton")?.addEventListener("click",async()=>{ if(!marketAdminAuthorized) return; marketAdminPanel.hidden=false; marketAdminEntry.hidden=true; await loadMarketAdminCampaigns(); marketAdminPanel.scrollIntoView({behavior:"smooth",block:"start"}); });
 document.getElementById("marketAdminBackButton")?.addEventListener("click",()=>{marketAdminPanel.hidden=true;marketAdminEntry.hidden=false;});
 document.getElementById("marketAdminRefreshButton")?.addEventListener("click",loadMarketAdminCampaigns);
 document.getElementById("marketAdminStatusFilter")?.addEventListener("change",loadMarketAdminCampaigns);
@@ -3520,21 +3495,6 @@ marketAdminList?.addEventListener("click",async event=>{
   button.disabled=true; marketAdminStatus.textContent=`${action==="APPROVE"?"Approving":"Rejecting"} campaign...`;
   try { await marketplaceAdminPost("/admin/marketplace-campaign-review",{campaign_id:id,action,note}); marketAdminStatus.textContent=action==="APPROVE"?"Campaign approved and activated.":"Campaign rejected; reserved funds released."; await loadMarketAdminCampaigns(); await loadMarketplaceDashboard(); }
   catch(error){marketAdminStatus.textContent=error.message;button.disabled=false;}
-});
-document.getElementById("marketAdminTestCreditButton")?.addEventListener("click",async event=>{
-  const button=event.currentTarget;
-  if(!window.confirm("Apply a one-time synthetic 0.4 USDT credit to your advertiser wallet on the staging Worker? No real payment will be made.")) return;
-  button.disabled=true;
-  marketAdminStatus.textContent="Applying staging test credit...";
-  try {
-    const data=await marketplaceAdminPost("/admin/marketplace-staging-test-credit",{});
-    marketAdminStatus.textContent=`${data.message} Available balance: ${marketUsd(data.wallet?.available_units)}.`;
-    await loadMarketplaceDashboard();
-    await loadMarketAdminCampaigns();
-  } catch(error) {
-    marketAdminStatus.textContent=error.message;
-    button.disabled=false;
-  }
 });
 document.getElementById("marketAdminConfirmSettings")?.addEventListener("click",async event=>{
   const button=event.currentTarget; if(!window.confirm("Confirm the existing fixed 50% platform / 50% user reward split and write an admin audit entry?"))return;
