@@ -1022,7 +1022,7 @@ main[hidden] {
       <h2 style="margin:4px 0 8px">🛡️ Admin Marketplace Panel</h2>
       <p class="email-description">Review pending campaign submissions. Rejecting a pending campaign releases its reserved advertiser funds automatically through the existing backend.</p>
       <label class="email-description" for="marketAdminStatusFilter">Campaign status</label>
-      <select class="email-input" id="marketAdminStatusFilter"><option value="PENDING_REVIEW">Pending review</option><option value="ACTIVE">Active</option><option value="PAUSED">Paused</option><option value="REJECTED">Rejected</option><option value="COMPLETED">Completed</option><option value="CANCELLED">Cancelled</option><option value="DRAFT">Drafts</option><option value="ALL">All campaigns</option></select>
+      <select class="email-input" id="marketAdminStatusFilter"><option value="PENDING_REVIEW">Pending review</option><option value="ACTIVE">Active</option><option value="PAUSED">Paused</option><option value="REJECTED">Rejected</option><option value="COMPLETED">Completed</option><option value="CANCELLED">Cancelled</option><option value="ALL">All campaigns</option></select>
       <button class="secondary-button" id="marketAdminRefreshButton" type="button" style="width:100%;margin:8px 0">↻ REFRESH CAMPAIGNS</button>
       <div id="marketAdminStatus" class="form-status" role="status" aria-live="polite">Verifying administrator access...</div>
       <div id="marketAdminCampaignList"></div>
@@ -3518,7 +3518,7 @@ function renderMarketAdminCampaigns(rows) {
 }
 async function loadMarketAdminCampaigns() {
   marketAdminStatus.textContent="Loading campaigns...";
-  try { const data=await marketplaceAdminPost("/admin/marketplace-campaigns",{status:document.getElementById("marketAdminStatusFilter").value}); renderMarketAdminCampaigns(data.campaigns||[]); marketAdminStatus.textContent=`Loaded ${(data.campaigns||[]).length} campaign(s).`; marketAdminAuthorized=true; marketAdminEntry.hidden=false; }
+  try { const data=await marketplaceAdminPost("/admin/marketplace-campaigns",{status:document.getElementById("marketAdminStatusFilter").value}); const visibleCampaigns=(data.campaigns||[]).filter(campaign=>String(campaign.status||"").toUpperCase()!=="DRAFT"); renderMarketAdminCampaigns(visibleCampaigns); marketAdminStatus.textContent=`Loaded ${visibleCampaigns.length} campaign(s).`; marketAdminAuthorized=true; marketAdminEntry.hidden=false; }
   catch(error) { marketAdminStatus.textContent=error.message; marketAdminList.innerHTML=""; marketAdminAuthorized=false; }
 }
 async function probeMarketAdminAccess() {
