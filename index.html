@@ -1026,6 +1026,13 @@ main[hidden] {
       <button class="secondary-button" id="marketAdminRefreshButton" type="button" style="width:100%;margin:8px 0">↻ REFRESH CAMPAIGNS</button>
       <div id="marketAdminStatus" class="form-status" role="status" aria-live="polite">Verifying administrator access...</div>
       <div id="marketAdminCampaignList"></div>
+      <section style="margin-top:18px;padding:12px;border:1px solid rgba(33,230,161,.28);border-radius:12px;background:rgba(33,230,161,.04)">
+        <h3 style="margin-top:0">Underpayment acceptance security test</h3>
+        <p class="email-description">Admin-only staging test. Checks that the backend rejects missing or invalid acceptance values and accepts only the literal JSON boolean <code>true</code>. It does not create deposits, contact FaucetPay, or credit wallets.</p>
+        <button class="secondary-button" id="marketAdminUnderpaymentTestButton" type="button" style="width:100%">RUN UNDERPAYMENT ACCEPTANCE TEST</button>
+        <div id="marketAdminUnderpaymentTestStatus" class="form-status" role="status" aria-live="polite">Test has not been run.</div>
+        <div id="marketAdminUnderpaymentTestResults" aria-live="polite"></div>
+      </section>
       <section style="margin-top:18px;padding:12px;border:1px solid rgba(255,255,255,.10);border-radius:12px">
         <h3 style="margin-top:0">Marketplace pricing settings</h3>
         <p class="email-description">The current policy is fixed at 50% platform commission and 50% user reward share. Apply the existing setting to record an administrator audit entry.</p>
@@ -3544,6 +3551,34 @@ marketAdminList?.addEventListener("click",async event=>{
   button.disabled=true; marketAdminStatus.textContent=`${action==="APPROVE"?"Approving":"Rejecting"} campaign...`;
   try { await marketplaceAdminPost("/admin/marketplace-campaign-review",{campaign_id:id,action,note}); marketAdminStatus.textContent=action==="APPROVE"?"Campaign approved and activated.":"Campaign rejected; reserved funds released."; await loadMarketAdminCampaigns(); await loadMarketplaceDashboard(); }
   catch(error){marketAdminStatus.textContent=error.message;button.disabled=false;}
+});
+document.getElementById("marketAdminUnderpaymentTestButton")?.addEventListener("click",async event=>{
+  const button=event.currentTarget;
+  const status=document.getElementById("marketAdminUnderpaymentTestStatus");
+  const resultsBox=document.getElementById("marketAdminUnderpaymentTestResults");
+  if(!marketAdminAuthorized){status.textContent="Administrator access has not been verified. Reopen the admin panel and try again.";return;}
+  button.disabled=true;
+  status.textContent="Running backend acceptance checks...";
+  resultsBox.innerHTML="";
+  try {
+    const data=await marketplaceAdminPost("/admin/marketplace-underpayment-acceptance-test",{});
+    const rows=Array.isArray(data.results)?data.results:[];
+    resultsBox.innerHTML=rows.map(row=>{
+      const passed=String(row.result)==="PASS";
+      const detail=row.detail===undefined?"":JSON.stringify(row.detail);
+      return `<div style="padding:9px 10px;margin-top:7px;border-radius:8px;border:1px solid ${passed?'rgba(33,230,161,.28)':'rgba(255,90,90,.35)'};background:rgba(255,255,255,.025)"><strong>${passed?'✅ PASS':'❌ FAIL'} — ${marketEscape(row.test||'Unnamed check')}</strong>${detail?`<div class="email-description" style="margin-top:4px;overflow-wrap:anywhere">${marketEscape(detail)}</div>`:''}</div>`;
+    }).join("");
+    const allPassed=data.ok===true&&Number(data.passed)===Number(data.total)&&Number(data.failed)===0;
+    status.textContent=`${allPassed?'✅ ALL TESTS PASSED':'⚠️ TESTS NEED ATTENTION'} — ${Number(data.passed)||0}/${Number(data.total)||rows.length} passed; ${Number(data.failed)||0} failed.`;
+    if(data.safety){
+      const s=data.safety;
+      const safe=s.faucetpay_contacted===false&&s.live_marketplace_tables_touched===false&&s.deposit_created===false&&s.wallet_credited===false;
+      status.textContent+=` Safety: ${safe?'no FaucetPay contact, live table writes, deposit creation, or wallet credit.':'Review safety fields below.'}`;
+      resultsBox.innerHTML+=`<div class="email-description" style="margin-top:10px">Safety report: ${marketEscape(JSON.stringify(s))}</div>`;
+    }
+  } catch(error) {
+    status.textContent=`Test request failed: ${error.message}`;
+  } finally { button.disabled=false; }
 });
 document.getElementById("marketAdminConfirmSettings")?.addEventListener("click",async event=>{
   const button=event.currentTarget; if(!window.confirm("Confirm the existing fixed 50% platform / 50% user reward split and write an admin audit entry?"))return;
