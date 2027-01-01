@@ -1024,6 +1024,11 @@ main[hidden] {
       <label class="email-description" for="marketAdminStatusFilter">Campaign status</label>
       <select class="email-input" id="marketAdminStatusFilter"><option value="PENDING_REVIEW">Pending review</option><option value="ACTIVE">Active</option><option value="PAUSED">Paused</option><option value="REJECTED">Rejected</option><option value="COMPLETED">Completed</option><option value="CANCELLED">Cancelled</option><option value="DRAFT">Drafts</option><option value="ALL">All campaigns</option></select>
       <button class="secondary-button" id="marketAdminRefreshButton" type="button" style="width:100%;margin:8px 0">↻ REFRESH CAMPAIGNS</button>
+      <section style="margin:12px 0;padding:12px;border:1px solid rgba(33,230,161,.35);border-radius:12px">
+        <h3 style="margin-top:0">Staging test wallet credit</h3>
+        <p class="email-description">Apply one synthetic 0.4 USDT credit to the authenticated administrator's advertiser wallet. This control works only when the staging Worker explicitly enables it; it does not initiate a real deposit.</p>
+        <button class="secondary-button" id="marketAdminTestCreditButton" type="button" style="width:100%">CREDIT 0.4 USDT (STAGING TEST ONLY)</button>
+      </section>
       <div id="marketAdminStatus" class="form-status" role="status" aria-live="polite">Verifying administrator access...</div>
       <div id="marketAdminCampaignList"></div>
       <section style="margin-top:18px;padding:12px;border:1px solid rgba(255,255,255,.10);border-radius:12px">
@@ -3515,6 +3520,21 @@ marketAdminList?.addEventListener("click",async event=>{
   button.disabled=true; marketAdminStatus.textContent=`${action==="APPROVE"?"Approving":"Rejecting"} campaign...`;
   try { await marketplaceAdminPost("/admin/marketplace-campaign-review",{campaign_id:id,action,note}); marketAdminStatus.textContent=action==="APPROVE"?"Campaign approved and activated.":"Campaign rejected; reserved funds released."; await loadMarketAdminCampaigns(); await loadMarketplaceDashboard(); }
   catch(error){marketAdminStatus.textContent=error.message;button.disabled=false;}
+});
+document.getElementById("marketAdminTestCreditButton")?.addEventListener("click",async event=>{
+  const button=event.currentTarget;
+  if(!window.confirm("Apply a one-time synthetic 0.4 USDT credit to your advertiser wallet on the staging Worker? No real payment will be made.")) return;
+  button.disabled=true;
+  marketAdminStatus.textContent="Applying staging test credit...";
+  try {
+    const data=await marketplaceAdminPost("/admin/marketplace-staging-test-credit",{});
+    marketAdminStatus.textContent=`${data.message} Available balance: ${marketUsd(data.wallet?.available_units)}.`;
+    await loadMarketplaceDashboard();
+    await loadMarketAdminCampaigns();
+  } catch(error) {
+    marketAdminStatus.textContent=error.message;
+    button.disabled=false;
+  }
 });
 document.getElementById("marketAdminConfirmSettings")?.addEventListener("click",async event=>{
   const button=event.currentTarget; if(!window.confirm("Confirm the existing fixed 50% platform / 50% user reward split and write an admin audit entry?"))return;
