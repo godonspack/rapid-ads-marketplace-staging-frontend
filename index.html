@@ -1026,6 +1026,12 @@ main[hidden] {
       <label class="email-description" for="marketAdminStatusFilter">Campaign status</label>
       <select class="email-input" id="marketAdminStatusFilter"><option value="PENDING_REVIEW">Pending review</option><option value="PAUSED">Paused</option><option value="COMPLETED">Completed</option><option value="CANCELLED">Cancelled</option><option value="ALL">All visible campaigns</option></select>
       <div id="marketAdminActiveCount" class="email-description" style="margin:8px 0 12px;padding:12px;border:1px solid rgba(33,230,161,.25);border-radius:10px">Active campaigns: —</div>
+      <section class="email-card" style="margin:12px 0;padding:14px">
+        <h3>🧪 FaucetPay deposit idempotency tests</h3>
+        <p class="email-description">Admin-only staging test. Verifies replay, amount-conflict rejection, and concurrent duplicate handling using isolated test rows. It does not create a real deposit, contact FaucetPay, or touch advertiser wallets or live deposit records.</p>
+        <button class="main-button" id="marketDepositIdempotencyTestButton" type="button">RUN DEPOSIT IDEMPOTENCY TESTS</button>
+        <div id="marketDepositIdempotencyTestResult" class="form-status" role="status" aria-live="polite">Ready to run the isolated staging test.</div>
+      </section>
       <button class="secondary-button" id="marketAdminRefreshButton" type="button" style="width:100%;margin:8px 0">↻ REFRESH CAMPAIGNS</button>
       <div id="marketAdminStatus" class="form-status" role="status" aria-live="polite">Verifying administrator access...</div>
       <div id="marketAdminCampaignList"></div>
@@ -3648,6 +3654,24 @@ marketAdminList?.addEventListener("click",async event=>{
   try { await marketplaceAdminPost("/admin/marketplace-campaign-review",{campaign_id:id,action,note}); marketAdminStatus.textContent=action==="APPROVE"?"Campaign approved and activated.":"Campaign rejected; reserved funds released."; await loadMarketAdminCampaigns(); await loadMarketplaceDashboard(); }
   catch(error){marketAdminStatus.textContent=error.message;button.disabled=false;}
 });
+document.getElementById("marketDepositIdempotencyTestButton")?.addEventListener("click",async event=>{
+  const button=event.currentTarget;
+  const output=document.getElementById("marketDepositIdempotencyTestResult");
+  if(!window.confirm("Run isolated staging deposit idempotency tests? No live deposits or wallets will be changed.")) return;
+  button.disabled=true; button.textContent="RUNNING TESTS...";
+  output.textContent="Running replay, amount-conflict, and concurrent duplicate tests...";
+  try {
+    const result=await marketplaceAdminPost("/admin/marketplace-deposit-idempotency-test",{});
+    const lines=(result.results||[]).map(item=>`${item.result}: ${item.test}`).join(" · ");
+    output.textContent=`${result.passed}/${result.total} tests passed. ${lines} No FaucetPay request was made; live marketplace tables were not touched.`;
+    marketAdminStatus.textContent=result.ok?"Deposit idempotency tests passed.":"One or more deposit idempotency tests failed. Review the test details.";
+  } catch(error) {
+    output.textContent=error.message||"Unable to run deposit idempotency tests.";
+  } finally {
+    button.disabled=false; button.textContent="RUN DEPOSIT IDEMPOTENCY TESTS";
+  }
+});
+
 document.getElementById("marketAdminConfirmSettings")?.addEventListener("click",async event=>{
   const button=event.currentTarget; if(!window.confirm("Confirm the existing fixed 50% platform / 50% user reward split and write an admin audit entry?"))return;
   button.disabled=true; try {const data=await marketplaceAdminPost("/admin/marketplace-settings",{commission_bps:5000});marketAdminStatus.textContent=`Pricing confirmed: ${data.platform_share_percent}% platform / ${data.user_reward_share_percent}% user reward.`;}catch(error){marketAdminStatus.textContent=error.message;}finally{button.disabled=false;}
