@@ -1005,8 +1005,8 @@ main[hidden] {
             <span>I have read and understand that paying less than the expected amount means the funds I pay will not be credited or refunded and will be permanently lost.</span>
           </label>
         </div>
-        <button class="main-button" id="marketDepositButton" type="button" disabled>DEPOSITS COMING SOON</button>
-        <div id="marketDepositStatus" class="form-status" role="status">Deposits will become available after the production Marketplace payment backend is deployed and verified.</div>
+        <button class="main-button" id="marketDepositButton" type="button" disabled>ACCEPT WARNING TO CONTINUE</button>
+        <div id="marketDepositStatus" class="form-status" role="status">After accepting the warning, you can create a staging test deposit draft. No FaucetPay payment will be initiated and no wallet funds will be credited.</div>
         <div id="marketDepositHistory"></div>
       </section>
       <div id="marketCampaignList"></div>
@@ -3304,8 +3304,7 @@ function updateMarketType() {
 }
 function renderMarketplaceDashboard(data) {
   const wallet = data.wallet || {};
-  const depositButton = document.getElementById("marketDepositButton");
-  if (depositButton) { depositButton.disabled = true; depositButton.textContent = "DEPOSITS COMING SOON"; }
+  updateMarketDepositButtonState();
   const history = document.getElementById("marketDepositHistory");
   if (history) { const rows = data.deposits || []; history.innerHTML = rows.length ? `<h4>Recent deposits</h4>` + rows.map(d => `<div class="email-description">${marketEscape(marketUsd(d.amount_units))} · <b>${marketEscape(d.status)}</b> · ${new Date(Number(d.created_at)*1000).toLocaleString()}</div>`).join("") : `<p class="email-description">No deposits yet.</p>`; }
   document.getElementById("marketWalletSummary").innerHTML = `<div class="network-details"><div class="detail">Available balance<strong>${marketUsd(wallet.available_units)}</strong></div><div class="detail">Reserved balance<strong>${marketUsd(wallet.reserved_units)}</strong></div></div>`;
@@ -3380,26 +3379,34 @@ document.getElementById("marketCampaignForm")?.addEventListener("submit", async 
   } catch (error) { status.textContent = error.message; }
   finally { button.disabled = false; }
 });
-document.getElementById("marketDepositWarningAccepted")?.addEventListener("change", event => {
+function updateMarketDepositButtonState() {
   const button = document.getElementById("marketDepositButton");
+  const accepted = document.getElementById("marketDepositWarningAccepted")?.checked === true;
   if (!button) return;
-  // The checkbox is required, but the independent production deposit gate stays closed.
-  button.disabled = true;
-  button.textContent = "DEPOSITS COMING SOON";
-});
+  button.disabled = !accepted;
+  button.textContent = accepted ? "CREATE TEST DEPOSIT DRAFT" : "ACCEPT WARNING TO CONTINUE";
+}
+document.getElementById("marketDepositWarningAccepted")?.addEventListener("change", updateMarketDepositButtonState);
+updateMarketDepositButtonState();
 document.getElementById("marketDepositButton")?.addEventListener("click", async () => {
   const button = document.getElementById("marketDepositButton"), status = document.getElementById("marketDepositStatus");
-  button.disabled = true; status.textContent = "Preparing secure FaucetPay checkout...";
+  if (!button || button.disabled) return;
+  button.disabled = true; button.textContent = "CREATING TEST DRAFT...";
+  status.textContent = "Creating a staging-only test deposit draft. No payment will be initiated...";
   try {
     const amount = String(document.getElementById("marketDepositAmount").value || "").trim();
     if (!/^[0-9]+(?:\.[0-9]{1,8})?$/.test(amount) || Number(amount) < 1) throw new Error("Minimum deposit is 1 USDT. Use up to 8 decimal places.");
     const warningAccepted = document.getElementById("marketDepositWarningAccepted")?.checked === true;
     if (!warningAccepted) throw new Error("Please read and accept the deposit payment warning before proceeding.");
-    const result = await marketplacePost("/deposit-create", {amount,deposit_warning_accepted:warningAccepted});
-    const form = document.createElement("form"); form.method = "POST"; form.action = result.checkout.action; form.style.display = "none";
-    Object.entries(result.checkout.fields).forEach(([name,value]) => { const input = document.createElement("input"); input.type = "hidden"; input.name = name; input.value = String(value); form.appendChild(input); });
-    document.body.appendChild(form); status.textContent = `Deposit ${result.deposit_id} created. Redirecting to FaucetPay...`; form.submit();
-  } catch(error) { status.textContent = error.message || "Unable to start deposit."; button.disabled = false; }
+    const idempotencyKey = "draft_" + (globalThis.crypto?.randomUUID ? crypto.randomUUID().replace(/-/g, "") : Date.now().toString(36) + Math.random().toString(36).slice(2));
+    const result = await marketplacePost("/deposit-draft", {amount, idempotency_key:idempotencyKey, deposit_warning_accepted:warningAccepted});
+    status.textContent = `${result.message || "Staging test deposit draft created."} Draft ID: ${result.deposit_id} · Amount: ${result.amount} USDT · Status: ${result.status}.`;
+    await loadMarketplaceDashboard();
+  } catch(error) {
+    status.textContent = error.message || "Unable to create test deposit draft.";
+  } finally {
+    updateMarketDepositButtonState();
+  }
 });
 document.getElementById("marketRefreshButton")?.addEventListener("click", async event => {
   const button = event.currentTarget;
