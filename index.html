@@ -654,6 +654,12 @@ main[hidden] {
     <button class="secondary-button" id="verifyChannelButton" type="button">
       VERIFY MEMBERSHIP
     </button>
+    <div class="referral-box" style="margin-top:16px;border-color:rgba(33,230,161,.35)">
+      <h3>📣 Marketplace testing</h3>
+      <p class="email-description">Open the Advertising Marketplace directly in this staging build. Channel membership is not required for Marketplace access. Telegram authentication and Marketplace administrator security checks still apply.</p>
+      <button class="main-button" id="stagingMarketplaceButton" type="button">🚀 OPEN ADVERTISING MARKETPLACE</button>
+      <div id="stagingMarketplaceStatus" class="form-status" role="status" aria-live="polite">Staging Marketplace access only.</div>
+    </div>
     <div id="channelStatus" class="form-status" aria-live="polite">
       Checking your channel membership...
     </div>
@@ -1493,6 +1499,25 @@ referralNavButton.addEventListener("click", function() {
 
 marketplaceNavButton.addEventListener("click", function() {
   showAppSection("marketplace");
+});
+
+/* STAGING-ONLY MARKETPLACE ENTRY: bypasses only the client-side channel gate.
+   Marketplace API requests still require Telegram initData and backend checks. */
+let stagingMarketplaceEntryActive = false;
+document.getElementById("stagingMarketplaceButton")?.addEventListener("click", function() {
+  const status = document.getElementById("stagingMarketplaceStatus");
+  if (!tg?.initData) {
+    status.textContent = "Please open this staging app inside Telegram to authenticate.";
+    status.className = "form-status error";
+    return;
+  }
+  stagingMarketplaceEntryActive = true;
+  channelGateScreen.hidden = true;
+  registrationScreen.hidden = true;
+  mainNavigation.hidden = true;
+  showAppSection("marketplace");
+  status.textContent = "Marketplace opened. Telegram authentication and backend security remain enabled.";
+  status.className = "form-status";
 });
 
 let monetagBusy = false;
@@ -3307,7 +3332,20 @@ async function loadMarketplaceDashboard() {
   }
 }
 marketNavButton?.addEventListener("click", () => showAppSection("marketplace"));
-document.getElementById("marketplaceBackButton")?.addEventListener("click", () => showAppSection("earn"));
+document.getElementById("marketplaceBackButton")?.addEventListener("click", () => {
+  if (stagingMarketplaceEntryActive) {
+    stagingMarketplaceEntryActive = false;
+    marketplaceScreen.hidden = true;
+    earnHero.hidden = true;
+    earnScreen.hidden = true;
+    referralScreen.hidden = true;
+    mainNavigation.hidden = true;
+    registrationScreen.hidden = true;
+    channelGateScreen.hidden = false;
+  } else {
+    showAppSection("earn");
+  }
+});
 marketType?.addEventListener("change", () => { updateMarketType(); updateMarketPricing(); });
 marketCompletions?.addEventListener("input", updateMarketPricing);
 document.getElementById("marketDuration")?.addEventListener("input", updateMarketPricing);
