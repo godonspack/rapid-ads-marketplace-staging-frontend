@@ -1040,6 +1040,13 @@ main[hidden] {
         <input class="email-input" id="marketTitle" maxlength="100" placeholder="Campaign title" required>
         <textarea class="email-input" id="marketDescription" maxlength="2000" rows="4" placeholder="Task instructions and campaign description" required></textarea>
         <input class="email-input" id="marketTelegramUrl" type="url" placeholder="https://t.me/your_bot_or_channel" required>
+        <div id="marketBotAdminWrap" hidden style="padding:12px;background:#101a2b;border:1px solid rgba(33,230,161,.25);border-radius:12px;margin:10px 0">
+          <strong>Required: Rapid Ads bot administrator access</strong>
+          <p class="email-description">Before creating or submitting a Telegram Channel or Group campaign, add the Rapid Ads bot as an administrator of the destination. Then verify its access below. Campaign creation and submission are blocked until the server confirms administrator access.</p>
+          <button class="secondary-button" id="marketAddBotAdminButton" type="button">➕ ADD RAPID ADS BOT AS ADMIN</button>
+          <button class="secondary-button" id="marketVerifyBotAdminButton" type="button">✓ VERIFY BOT ADMIN ACCESS</button>
+          <div id="marketBotAdminStatus" class="form-status" role="status">Administrator verification is required.</div>
+        </div>
         <div id="marketDurationWrap"><label class="email-description" for="marketDuration">Required task time (30–300 seconds)</label><input class="email-input" id="marketDuration" type="number" min="30" max="300" value="30"><p class="email-description">For BOT and MINI_APP campaigns, each second above 30 seconds adds 0.01 USDT to the total campaign budget.</p></div>
         <label class="email-description" for="marketCompletions">Number of completions (minimum 100)</label>
         <input class="email-input" id="marketCompletions" type="number" min="100" max="100000" step="1" value="100" required>
@@ -3281,6 +3288,8 @@ const marketCompletions = document.getElementById("marketCompletions");
 const marketBudget = document.getElementById("marketBudget");
 let marketplaceAdvertiserReady = false;
 let marketplaceEditingCampaignId = null;
+let marketplaceDestinationBotVerified = false;
+let marketplaceVerifiedDestinationUrl = "";
 function marketUsd(units) { return (Number(units || 0) / 100000000).toFixed(8) + " USDT"; }
 function marketEscape(value) { return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[ch])); }
 async function marketplacePost(path, payload={}) {
@@ -3299,9 +3308,19 @@ function updateMarketPricing() {
 }
 function updateMarketType() {
   const timed = marketType.value === "BOT" || marketType.value === "MINI_APP";
+  const requiresBotAdmin = marketType.value === "CHANNEL" || marketType.value === "GROUP";
   marketDurationWrap.hidden = !timed;
   marketDisclosureWrap.hidden = !timed;
+  document.getElementById("marketBotAdminWrap").hidden = !requiresBotAdmin;
+  if (!requiresBotAdmin) setMarketplaceBotVerification(false, "");
 }
+function setMarketplaceBotVerification(verified, url) {
+  marketplaceDestinationBotVerified = !!verified;
+  marketplaceVerifiedDestinationUrl = verified ? String(url || "") : "";
+  const status = document.getElementById("marketBotAdminStatus");
+  if (status) status.textContent = verified ? "✓ Rapid Ads bot administrator access verified for this destination." : "Administrator verification is required. Add the bot, then tap VERIFY BOT ADMIN ACCESS.";
+}
+
 function renderMarketplaceDashboard(data) {
   const wallet = data.wallet || {};
   const depositButton = document.getElementById("marketDepositButton");
@@ -3346,7 +3365,8 @@ document.getElementById("marketplaceBackButton")?.addEventListener("click", () =
     showAppSection("earn");
   }
 });
-marketType?.addEventListener("change", () => { updateMarketType(); updateMarketPricing(); });
+marketType?.addEventListener("change", () => { setMarketplaceBotVerification(false, ""); updateMarketType(); updateMarketPricing(); });
+document.getElementById("marketTelegramUrl")?.addEventListener("input", () => setMarketplaceBotVerification(false, ""));
 marketCompletions?.addEventListener("input", updateMarketPricing);
 document.getElementById("marketDuration")?.addEventListener("input", updateMarketPricing);
 updateMarketType(); updateMarketPricing();
@@ -3361,12 +3381,44 @@ document.getElementById("marketRegisterButton")?.addEventListener("click", async
   } catch (error) { status.textContent = error.message; }
   finally { button.disabled = false; }
 });
+document.getElementById("marketAddBotAdminButton")?.addEventListener("click", async () => {
+  const status = document.getElementById("marketBotAdminStatus");
+  const button = document.getElementById("marketAddBotAdminButton");
+  button.disabled = true; status.textContent = "Preparing the Rapid Ads bot invitation...";
+  try {
+    const info = await marketplacePost("/bot-info", {});
+    const mode = marketType.value === "CHANNEL" ? "startchannel=true" : "startgroup=true";
+    const url = `https://t.me/${encodeURIComponent(info.username)}?${mode}`;
+    window.open(url, "_blank");
+    status.textContent = "Telegram opened. Add Rapid Ads as an administrator of the destination, return here, and tap VERIFY BOT ADMIN ACCESS.";
+  } catch (error) { status.textContent = error.message || "Unable to open the Rapid Ads bot invitation."; }
+  finally { button.disabled = false; }
+});
+document.getElementById("marketVerifyBotAdminButton")?.addEventListener("click", async () => {
+  const status = document.getElementById("marketBotAdminStatus");
+  const button = document.getElementById("marketVerifyBotAdminButton");
+  const url = document.getElementById("marketTelegramUrl").value.trim();
+  if (!url) { status.textContent = "Enter the public Telegram channel or group link first."; return; }
+  button.disabled = true; status.textContent = "Checking Rapid Ads bot administrator permissions with Telegram...";
+  try {
+    const result = await marketplacePost("/verify-destination-bot", {campaign_type:marketType.value,telegram_url:url});
+    setMarketplaceBotVerification(true, url);
+    status.textContent = result.message || "Rapid Ads bot administrator access verified.";
+  } catch (error) { setMarketplaceBotVerification(false, ""); status.textContent = error.message || "Bot administrator verification failed."; }
+  finally { button.disabled = false; }
+});
 document.getElementById("marketCampaignForm")?.addEventListener("submit", async event => {
   event.preventDefault();
   const button = document.getElementById("marketCreateButton"), status = document.getElementById("marketCampaignStatus");
   if (!marketplaceAdvertiserReady) { status.textContent = "Please open your advertiser account first."; return; }
   button.disabled = true; status.textContent = "Creating campaign... checking available wallet funds...";
   const type = marketType.value;
+  const destinationUrl = document.getElementById("marketTelegramUrl").value.trim();
+  if ((type === "CHANNEL" || type === "GROUP") && (!marketplaceDestinationBotVerified || marketplaceVerifiedDestinationUrl !== destinationUrl)) {
+    button.disabled = false;
+    status.textContent = "Add Rapid Ads bot as an administrator of your channel/group, then verify administrator access before creating or submitting this campaign.";
+    return;
+  }
   const payload = {campaign_type:type,title:document.getElementById("marketTitle").value.trim(),description:document.getElementById("marketDescription").value.trim(),telegram_url:document.getElementById("marketTelegramUrl").value.trim(),max_completions:Number(marketCompletions.value),duration_seconds:Number(document.getElementById("marketDuration").value),disclosure_accepted:(type === "BOT" || type === "MINI_APP") && document.getElementById("marketDisclosureAccepted").checked};
   try {
     const editingId = marketplaceEditingCampaignId;
@@ -3470,6 +3522,7 @@ document.getElementById("marketCampaignList")?.addEventListener("click", async e
     document.getElementById("marketDuration").value = campaign.duration_seconds || 30;
     marketCompletions.value = campaign.max_completions;
     document.getElementById("marketDisclosureAccepted").checked = Number(campaign.disclosure_accepted) === 1;
+    setMarketplaceBotVerification(false, "");
     updateMarketType(); updateMarketPricing();
     const saveButton = document.getElementById("marketCreateButton");
     saveButton.textContent = "SAVE DRAFT CHANGES";
@@ -3483,6 +3536,7 @@ document.getElementById("marketCampaignList")?.addEventListener("click", async e
 document.getElementById("marketCancelEditButton")?.addEventListener("click", () => resetMarketplaceCampaignForm());
 function resetMarketplaceCampaignForm() {
   marketplaceEditingCampaignId = null;
+  setMarketplaceBotVerification(false, "");
   const form = document.getElementById("marketCampaignForm");
   form.reset(); updateMarketType(); updateMarketPricing();
   document.getElementById("marketCreateButton").textContent = "CREATE CAMPAIGN DRAFT";
