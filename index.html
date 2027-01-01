@@ -1022,7 +1022,8 @@ main[hidden] {
       <h2 style="margin:4px 0 8px">🛡️ Admin Marketplace Panel</h2>
       <p class="email-description">Review pending campaign submissions. Rejecting a pending campaign releases its reserved advertiser funds automatically through the existing backend.</p>
       <label class="email-description" for="marketAdminStatusFilter">Campaign status</label>
-      <select class="email-input" id="marketAdminStatusFilter"><option value="PENDING_REVIEW">Pending review</option><option value="ACTIVE">Active</option><option value="PAUSED">Paused</option><option value="REJECTED">Rejected</option><option value="COMPLETED">Completed</option><option value="CANCELLED">Cancelled</option><option value="ALL">All campaigns</option></select>
+      <select class="email-input" id="marketAdminStatusFilter"><option value="PENDING_REVIEW">Pending review</option><option value="PAUSED">Paused</option><option value="COMPLETED">Completed</option><option value="CANCELLED">Cancelled</option><option value="ALL">All visible campaigns</option></select>
+      <div id="marketAdminActiveCount" class="email-description" style="margin:8px 0 12px;padding:12px;border:1px solid rgba(33,230,161,.25);border-radius:10px">Active campaigns: —</div>
       <button class="secondary-button" id="marketAdminRefreshButton" type="button" style="width:100%;margin:8px 0">↻ REFRESH CAMPAIGNS</button>
       <div id="marketAdminStatus" class="form-status" role="status" aria-live="polite">Verifying administrator access...</div>
       <div id="marketAdminCampaignList"></div>
@@ -3572,8 +3573,20 @@ function renderMarketAdminCampaigns(rows) {
 }
 async function loadMarketAdminCampaigns() {
   marketAdminStatus.textContent="Loading campaigns...";
-  try { const data=await marketplaceAdminPost("/admin/marketplace-campaigns",{status:document.getElementById("marketAdminStatusFilter").value}); const visibleCampaigns=(data.campaigns||[]).filter(campaign=>String(campaign.status||"").toUpperCase()!=="DRAFT"); renderMarketAdminCampaigns(visibleCampaigns); marketAdminStatus.textContent=`Loaded ${visibleCampaigns.length} campaign(s).`; marketAdminAuthorized=true; marketAdminEntry.hidden=false; }
-  catch(error) { marketAdminStatus.textContent=error.message; marketAdminList.innerHTML=""; marketAdminAuthorized=false; }
+  try {
+    const data=await marketplaceAdminPost("/admin/marketplace-campaigns",{status:document.getElementById("marketAdminStatusFilter").value});
+    const visibleCampaigns=(data.campaigns||[]).filter(campaign=>!["DRAFT","ACTIVE","REJECTED"].includes(String(campaign.status||"").toUpperCase()));
+    const activeCount=Number(data.active_campaign_count||0);
+    const activeCountElement=document.getElementById("marketAdminActiveCount");
+    if(activeCountElement) activeCountElement.textContent=`Active campaigns: ${activeCount}`;
+    renderMarketAdminCampaigns(visibleCampaigns);
+    marketAdminStatus.textContent=`Loaded ${visibleCampaigns.length} campaign(s).`;
+    marketAdminAuthorized=true; marketAdminEntry.hidden=false;
+  } catch(error) {
+    marketAdminStatus.textContent=error.message;
+    marketAdminList.innerHTML="";
+    marketAdminAuthorized=false;
+  }
 }
 async function probeMarketAdminAccess() {
   try { await marketplaceAdminPost("/admin/marketplace-campaigns",{status:"PENDING_REVIEW"}); marketAdminAuthorized=true; marketAdminEntry.hidden=false; }
