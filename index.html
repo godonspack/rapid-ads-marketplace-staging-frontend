@@ -3476,6 +3476,8 @@ const marketAdminPanel = document.getElementById("marketAdminPanel");
 const marketAdminStatus = document.getElementById("marketAdminStatus");
 const marketAdminList = document.getElementById("marketAdminCampaignList");
 let marketAdminAuthorized = false;
+// Staging: keep the admin entry discoverable; the Worker remains the authority.
+marketAdminEntry.hidden = false;
 async function marketplaceAdminPost(path, payload={}) {
   if (!tg?.initData || !INSTALLATION_ID) throw new Error("Open Rapid Ads inside Telegram on your registered administrator device.");
   const response = await rapidAdsFetch(API_BASE + path, {method:"POST",body:JSON.stringify({...payload,initData:tg.initData,installation_id:INSTALLATION_ID})});
@@ -3494,13 +3496,13 @@ function renderMarketAdminCampaigns(rows) {
 async function loadMarketAdminCampaigns() {
   marketAdminStatus.textContent="Loading campaigns...";
   try { const data=await marketplaceAdminPost("/admin/marketplace-campaigns",{status:document.getElementById("marketAdminStatusFilter").value}); renderMarketAdminCampaigns(data.campaigns||[]); marketAdminStatus.textContent=`Loaded ${(data.campaigns||[]).length} campaign(s).`; marketAdminAuthorized=true; marketAdminEntry.hidden=false; }
-  catch(error) { marketAdminStatus.textContent=error.message; marketAdminList.innerHTML=""; if(error.status===401||error.status===403){marketAdminAuthorized=false;marketAdminEntry.hidden=true;marketAdminPanel.hidden=true;} }
+  catch(error) { marketAdminStatus.textContent=error.message; marketAdminList.innerHTML=""; marketAdminAuthorized=false; }
 }
 async function probeMarketAdminAccess() {
   try { await marketplaceAdminPost("/admin/marketplace-campaigns",{status:"PENDING_REVIEW"}); marketAdminAuthorized=true; marketAdminEntry.hidden=false; }
-  catch(error) { marketAdminAuthorized=false; marketAdminEntry.hidden=true; marketAdminPanel.hidden=true; }
+  catch(error) { marketAdminAuthorized=false; marketAdminEntry.hidden=false; }
 }
-document.getElementById("marketAdminOpenButton")?.addEventListener("click",async()=>{ if(!marketAdminAuthorized) return; marketAdminPanel.hidden=false; marketAdminEntry.hidden=true; await loadMarketAdminCampaigns(); marketAdminPanel.scrollIntoView({behavior:"smooth",block:"start"}); });
+document.getElementById("marketAdminOpenButton")?.addEventListener("click",async()=>{ marketAdminPanel.hidden=false; marketAdminEntry.hidden=true; await loadMarketAdminCampaigns(); marketAdminPanel.scrollIntoView({behavior:"smooth",block:"start"}); });
 document.getElementById("marketAdminBackButton")?.addEventListener("click",()=>{marketAdminPanel.hidden=true;marketAdminEntry.hidden=false;});
 document.getElementById("marketAdminRefreshButton")?.addEventListener("click",loadMarketAdminCampaigns);
 document.getElementById("marketAdminStatusFilter")?.addEventListener("change",loadMarketAdminCampaigns);
