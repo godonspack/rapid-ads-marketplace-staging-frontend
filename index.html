@@ -998,17 +998,15 @@ main[hidden] {
         <label class="email-description" for="marketDepositAmount">Deposit amount (USDT)</label>
         <input class="email-input" id="marketDepositAmount" type="number" min="1" step="0.00000001" value="1.00000000" inputmode="decimal">
         <div class="market-deposit-warning" role="note" aria-label="Important deposit payment warning" style="margin:12px 0;padding:12px;border:1px solid #d99a36;border-radius:10px;background:rgba(217,154,54,.10)">
-          <strong>⚠️ IMPORTANT PAYMENT WARNING</strong>
-          <p class="email-description">Please send the exact deposit amount displayed at checkout. Sending less than the required amount may result in permanent loss of your cryptocurrency. Rapid Ads does not guarantee refunds or automatic recovery of underpaid deposits.</p>
+          <strong>⚠️ IMPORTANT: UNDERPAYMENT MEANS PERMANENT LOSS OF FUNDS</strong>
+          <p class="email-description">You must pay the exact amount displayed for this deposit. If you pay less than the expected amount, your payment will NOT be credited to your Rapid Ads wallet. Underpayments are non-refundable. Any amount paid below the required deposit amount will be permanently lost. Rapid Ads cannot recover or refund underpaid deposits.</p>
           <label class="email-description" style="display:flex;gap:9px;align-items:flex-start;margin-top:10px;cursor:pointer">
-            <input id="marketDepositWarningAccepted" type="checkbox" style="margin-top:3px;flex:0 0 auto">
-            <span>I understand and accept that paying less than the required amount may result in permanent loss of my cryptocurrency.</span>
+            <input id="marketDepositWarningAccepted" type="checkbox" required style="margin-top:3px;flex:0 0 auto">
+            <span>I have read and understand that paying less than the expected amount means the funds I pay will not be credited or refunded and will be permanently lost.</span>
           </label>
         </div>
-        <button class="main-button" id="marketDepositDraftTestButton" type="button">CREATE STAGING TEST DRAFT</button>
-        <p class="email-description">STAGING TEST ONLY: creates a database draft record. It does not open FaucetPay, process a payment, or credit your wallet.</p>
-        <button class="main-button" id="marketDepositButton" type="button" disabled>LIVE DEPOSITS DISABLED</button>
-        <div id="marketDepositStatus" class="form-status" role="status">Staging test drafts are available. Live FaucetPay deposits remain disabled during verification.</div>
+        <button class="main-button" id="marketDepositButton" type="button" disabled>DEPOSITS COMING SOON</button>
+        <div id="marketDepositStatus" class="form-status" role="status">Deposits will become available after the production Marketplace payment backend is deployed and verified.</div>
         <div id="marketDepositHistory"></div>
       </section>
       <div id="marketCampaignList"></div>
@@ -1024,26 +1022,7 @@ main[hidden] {
       <h2 style="margin:4px 0 8px">🛡️ Admin Marketplace Panel</h2>
       <p class="email-description">Review pending campaign submissions. Rejecting a pending campaign releases its reserved advertiser funds automatically through the existing backend.</p>
       <label class="email-description" for="marketAdminStatusFilter">Campaign status</label>
-      <select class="email-input" id="marketAdminStatusFilter"><option value="PENDING_REVIEW">Pending review</option><option value="PAUSED">Paused</option><option value="COMPLETED">Completed</option><option value="CANCELLED">Cancelled</option><option value="ALL">All visible campaigns</option></select>
-      <div id="marketAdminActiveCount" class="email-description" style="margin:8px 0 12px;padding:12px;border:1px solid rgba(33,230,161,.25);border-radius:10px">Active campaigns: —</div>
-      <section class="email-card" style="margin:12px 0;padding:14px">
-        <h3>🧪 FaucetPay deposit idempotency tests</h3>
-        <p class="email-description">Admin-only staging test. Verifies replay, amount-conflict rejection, and concurrent duplicate handling using isolated test rows. It does not create a real deposit, contact FaucetPay, or touch advertiser wallets or live deposit records.</p>
-        <button class="main-button" id="marketDepositIdempotencyTestButton" type="button">RUN DEPOSIT IDEMPOTENCY TESTS</button>
-        <div id="marketDepositIdempotencyTestResult" class="form-status" role="status" aria-live="polite">Ready to run the isolated staging test.</div>
-      </section>
-      <section class="email-card" style="margin:12px 0;padding:14px">
-        <h3>🧪 FaucetPay checkout parameter tests</h3>
-        <p class="email-description">Admin-only staging test of the shared checkout payload builder. Verifies the merchant, USDT amount formatting, checkout method, unique deposit reference, and staging callback/success/cancel URLs. It does not contact FaucetPay, create a deposit, credit a wallet, or touch live marketplace tables.</p>
-        <button class="main-button" id="marketFaucetPayCheckoutTestButton" type="button">RUN FAUCETPAY CHECKOUT TESTS</button>
-        <div id="marketFaucetPayCheckoutTestResult" class="form-status" role="status" aria-live="polite">Ready to run the isolated checkout parameter tests.</div>
-      </section>
-      <section class="email-card" style="margin:12px 0;padding:14px">
-        <h3>🧪 FaucetPay callback verification tests</h3>
-        <p class="email-description">Admin-only staging test of the real callback processor using a mocked FaucetPay verification response and isolated test tables. Covers valid verification, merchant/currency mismatch, USDT amount mismatch, underpayment, overpayment settlement credit, callback replay, and failure safety. It never contacts FaucetPay and never touches live advertiser deposits, wallets, or ledger rows.</p>
-        <button class="main-button" id="marketFaucetPayCallbackTestButton" type="button">RUN FAUCETPAY CALLBACK TESTS</button>
-        <div id="marketFaucetPayCallbackTestResult" class="form-status" role="status" aria-live="polite">Ready to run the isolated callback tests.</div>
-      </section>
+      <select class="email-input" id="marketAdminStatusFilter"><option value="PENDING_REVIEW">Pending review</option><option value="ACTIVE">Active</option><option value="PAUSED">Paused</option><option value="REJECTED">Rejected</option><option value="COMPLETED">Completed</option><option value="CANCELLED">Cancelled</option><option value="ALL">All campaigns</option></select>
       <button class="secondary-button" id="marketAdminRefreshButton" type="button" style="width:100%;margin:8px 0">↻ REFRESH CAMPAIGNS</button>
       <div id="marketAdminStatus" class="form-status" role="status" aria-live="polite">Verifying administrator access...</div>
       <div id="marketAdminCampaignList"></div>
@@ -1061,13 +1040,6 @@ main[hidden] {
         <input class="email-input" id="marketTitle" maxlength="100" placeholder="Campaign title" required>
         <textarea class="email-input" id="marketDescription" maxlength="2000" rows="4" placeholder="Task instructions and campaign description" required></textarea>
         <input class="email-input" id="marketTelegramUrl" type="url" placeholder="https://t.me/your_bot_or_channel" required>
-        <div id="marketBotAdminWrap" hidden style="padding:12px;background:#101a2b;border:1px solid rgba(33,230,161,.25);border-radius:12px;margin:10px 0">
-          <strong>Required: Rapid Ads bot administrator access</strong>
-          <p class="email-description">Before creating or submitting a Telegram Channel or Group campaign, add the Rapid Ads bot as an administrator of the destination. Then verify its access below. Campaign creation and submission are blocked until the server confirms administrator access.</p>
-          <button class="secondary-button" id="marketAddBotAdminButton" type="button">➕ ADD RAPID ADS BOT AS ADMIN</button>
-          <button class="secondary-button" id="marketVerifyBotAdminButton" type="button">✓ VERIFY BOT ADMIN ACCESS</button>
-          <div id="marketBotAdminStatus" class="form-status" role="status">Administrator verification is required.</div>
-        </div>
         <div id="marketDurationWrap"><label class="email-description" for="marketDuration">Required task time (30–300 seconds)</label><input class="email-input" id="marketDuration" type="number" min="30" max="300" value="30"><p class="email-description">For BOT and MINI_APP campaigns, each second above 30 seconds adds 0.01 USDT to the total campaign budget.</p></div>
         <label class="email-description" for="marketCompletions">Number of completions (minimum 100)</label>
         <input class="email-input" id="marketCompletions" type="number" min="100" max="100000" step="1" value="100" required>
@@ -3299,7 +3271,7 @@ if (dailyBonusButton && dailyBonusStatus) {
 
 
 /* TELEGRAM ADVERTISING MARKETPLACE — advertiser-facing Phase 1 UI */
-// STAGING Marketplace API. Keep this frontend isolated from production.
+// Production Marketplace API; deploy the matching Marketplace routes before enabling this UI.
 const MARKETPLACE_API = "https://rapid-ads-marketplace-staging.godwinjohn451.workers.dev/marketplace";
 const marketNavButton = document.getElementById("marketplaceNavButton");
 const marketType = document.getElementById("marketType");
@@ -3309,19 +3281,6 @@ const marketCompletions = document.getElementById("marketCompletions");
 const marketBudget = document.getElementById("marketBudget");
 let marketplaceAdvertiserReady = false;
 let marketplaceEditingCampaignId = null;
-let marketplaceDestinationBotVerified = false;
-let marketplaceVerifiedDestinationUrl = "";
-const marketplaceDepositReturn = (() => {
-  const params = new URLSearchParams(window.location.search);
-  const result = params.get("marketplace_deposit");
-  if (result === "success" || result === "cancel") {
-    params.delete("marketplace_deposit");
-    const query = params.toString();
-    history.replaceState({}, "", window.location.pathname + (query ? "?" + query : "") + window.location.hash);
-    return result;
-  }
-  return null;
-})();
 function marketUsd(units) { return (Number(units || 0) / 100000000).toFixed(8) + " USDT"; }
 function marketEscape(value) { return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[ch])); }
 async function marketplacePost(path, payload={}) {
@@ -3340,36 +3299,18 @@ function updateMarketPricing() {
 }
 function updateMarketType() {
   const timed = marketType.value === "BOT" || marketType.value === "MINI_APP";
-  const requiresBotAdmin = marketType.value === "CHANNEL" || marketType.value === "GROUP";
   marketDurationWrap.hidden = !timed;
   marketDisclosureWrap.hidden = !timed;
-  document.getElementById("marketBotAdminWrap").hidden = !requiresBotAdmin;
-  if (!requiresBotAdmin) setMarketplaceBotVerification(false, "");
 }
-function setMarketplaceBotVerification(verified, url) {
-  marketplaceDestinationBotVerified = !!verified;
-  marketplaceVerifiedDestinationUrl = verified ? String(url || "") : "";
-  const status = document.getElementById("marketBotAdminStatus");
-  if (status) status.textContent = verified ? "✓ Rapid Ads bot administrator access verified for this destination." : "Administrator verification is required. Add the bot, then tap VERIFY BOT ADMIN ACCESS.";
-}
-
 function renderMarketplaceDashboard(data) {
   const wallet = data.wallet || {};
   const depositButton = document.getElementById("marketDepositButton");
-  if (depositButton) { depositButton.disabled = true; depositButton.textContent = "LIVE DEPOSITS DISABLED"; }
-  const testDraftButton = document.getElementById("marketDepositDraftTestButton");
-  if (testDraftButton) { testDraftButton.disabled = false; testDraftButton.textContent = "CREATE STAGING TEST DRAFT"; }
+  if (depositButton) { depositButton.disabled = true; depositButton.textContent = "DEPOSITS COMING SOON"; }
   const history = document.getElementById("marketDepositHistory");
   if (history) { const rows = data.deposits || []; history.innerHTML = rows.length ? `<h4>Recent deposits</h4>` + rows.map(d => `<div class="email-description">${marketEscape(marketUsd(d.amount_units))} · <b>${marketEscape(d.status)}</b> · ${new Date(Number(d.created_at)*1000).toLocaleString()}</div>`).join("") : `<p class="email-description">No deposits yet.</p>`; }
   document.getElementById("marketWalletSummary").innerHTML = `<div class="network-details"><div class="detail">Available balance<strong>${marketUsd(wallet.available_units)}</strong></div><div class="detail">Reserved balance<strong>${marketUsd(wallet.reserved_units)}</strong></div></div>`;
   const list = document.getElementById("marketCampaignList");
   const campaigns = data.campaigns || [];
-  if (marketplaceDepositReturn) {
-    const depositStatus = document.getElementById("marketDepositStatus");
-    if (depositStatus) depositStatus.textContent = marketplaceDepositReturn === "success"
-      ? "You returned from FaucetPay's success page. This page does not itself confirm payment; refresh the dashboard to view the verified deposit status."
-      : "FaucetPay checkout was cancelled or closed. No deposit is confirmed. You can review your deposit history below.";
-  }
   list.innerHTML = campaigns.length ? campaigns.map(c => `<div class="market-campaign-row"><strong>${marketEscape(c.title)}</strong><div class="email-description">${marketEscape(c.campaign_type)} · ${Number(c.max_completions)} completions · ${marketUsd(c.budget_units)} · <b>${marketEscape(c.status)}</b></div>${c.review_note ? `<div class="email-description">Review note: ${marketEscape(c.review_note)}</div>` : ""}${c.status === "DRAFT" ? `<button type="button" class="market-edit-button" data-market-edit="${marketEscape(c.id)}">✎ EDIT DRAFT</button><button type="button" class="market-edit-button" data-market-delete="${marketEscape(c.id)}">DELETE DRAFT</button>${Number(wallet.available_units||0) >= Number(c.budget_units||0) ? `<button type="button" class="market-edit-button" data-market-submit="${marketEscape(c.id)}">↗ SUBMIT FOR ADMIN REVIEW</button>` : `<div class="email-description">Deposit ${marketUsd(Math.max(0,Number(c.budget_units||0)-Number(wallet.available_units||0)))} more to fund this campaign. Submission will reserve the full ${marketUsd(c.budget_units)} budget.</div>`}` : ["REJECTED"].includes(c.status) ? `<button type="button" class="market-edit-button" data-market-delete="${marketEscape(c.id)}">DELETE CAMPAIGN</button>` : ["ACTIVE","PAUSED","COMPLETED"].includes(c.status) ? `<button type="button" class="market-edit-button" data-market-topup="${marketEscape(c.id)}">＋ ADD FUNDS</button><div class="email-description">Add funds at ${marketUsd(200000)} per additional completion. Duration surcharge is not charged again.</div>` : `<div class="email-description">This campaign has no advertiser actions available.</div>`}</div>`).join("") : `<p class="email-description">No campaigns yet.</p>`;
 }
 async function loadMarketplaceDashboard() {
@@ -3405,8 +3346,7 @@ document.getElementById("marketplaceBackButton")?.addEventListener("click", () =
     showAppSection("earn");
   }
 });
-marketType?.addEventListener("change", () => { setMarketplaceBotVerification(false, ""); updateMarketType(); updateMarketPricing(); });
-document.getElementById("marketTelegramUrl")?.addEventListener("input", () => setMarketplaceBotVerification(false, ""));
+marketType?.addEventListener("change", () => { updateMarketType(); updateMarketPricing(); });
 marketCompletions?.addEventListener("input", updateMarketPricing);
 document.getElementById("marketDuration")?.addEventListener("input", updateMarketPricing);
 updateMarketType(); updateMarketPricing();
@@ -3421,44 +3361,12 @@ document.getElementById("marketRegisterButton")?.addEventListener("click", async
   } catch (error) { status.textContent = error.message; }
   finally { button.disabled = false; }
 });
-document.getElementById("marketAddBotAdminButton")?.addEventListener("click", async () => {
-  const status = document.getElementById("marketBotAdminStatus");
-  const button = document.getElementById("marketAddBotAdminButton");
-  button.disabled = true; status.textContent = "Preparing the Rapid Ads bot invitation...";
-  try {
-    const info = await marketplacePost("/bot-info", {});
-    const mode = marketType.value === "CHANNEL" ? "startchannel=true" : "startgroup=true";
-    const url = `https://t.me/${encodeURIComponent(info.username)}?${mode}`;
-    window.open(url, "_blank");
-    status.textContent = "Telegram opened. Add Rapid Ads as an administrator of the destination, return here, and tap VERIFY BOT ADMIN ACCESS.";
-  } catch (error) { status.textContent = error.message || "Unable to open the Rapid Ads bot invitation."; }
-  finally { button.disabled = false; }
-});
-document.getElementById("marketVerifyBotAdminButton")?.addEventListener("click", async () => {
-  const status = document.getElementById("marketBotAdminStatus");
-  const button = document.getElementById("marketVerifyBotAdminButton");
-  const url = document.getElementById("marketTelegramUrl").value.trim();
-  if (!url) { status.textContent = "Enter the public Telegram channel or group link first."; return; }
-  button.disabled = true; status.textContent = "Checking Rapid Ads bot administrator permissions with Telegram...";
-  try {
-    const result = await marketplacePost("/verify-destination-bot", {campaign_type:marketType.value,telegram_url:url});
-    setMarketplaceBotVerification(true, url);
-    status.textContent = result.message || "Rapid Ads bot administrator access verified.";
-  } catch (error) { setMarketplaceBotVerification(false, ""); status.textContent = error.message || "Bot administrator verification failed."; }
-  finally { button.disabled = false; }
-});
 document.getElementById("marketCampaignForm")?.addEventListener("submit", async event => {
   event.preventDefault();
   const button = document.getElementById("marketCreateButton"), status = document.getElementById("marketCampaignStatus");
   if (!marketplaceAdvertiserReady) { status.textContent = "Please open your advertiser account first."; return; }
   button.disabled = true; status.textContent = "Creating campaign... checking available wallet funds...";
   const type = marketType.value;
-  const destinationUrl = document.getElementById("marketTelegramUrl").value.trim();
-  if ((type === "CHANNEL" || type === "GROUP") && (!marketplaceDestinationBotVerified || marketplaceVerifiedDestinationUrl !== destinationUrl)) {
-    button.disabled = false;
-    status.textContent = "Add Rapid Ads bot as an administrator of your channel/group, then verify administrator access before creating or submitting this campaign.";
-    return;
-  }
   const payload = {campaign_type:type,title:document.getElementById("marketTitle").value.trim(),description:document.getElementById("marketDescription").value.trim(),telegram_url:document.getElementById("marketTelegramUrl").value.trim(),max_completions:Number(marketCompletions.value),duration_seconds:Number(document.getElementById("marketDuration").value),disclosure_accepted:(type === "BOT" || type === "MINI_APP") && document.getElementById("marketDisclosureAccepted").checked};
   try {
     const editingId = marketplaceEditingCampaignId;
@@ -3475,32 +3383,10 @@ document.getElementById("marketCampaignForm")?.addEventListener("submit", async 
 document.getElementById("marketDepositWarningAccepted")?.addEventListener("change", event => {
   const button = document.getElementById("marketDepositButton");
   if (!button) return;
-  // The warning acknowledgement does not enable live deposits; the live-payment gate stays closed.
+  // The checkbox is required, but the independent production deposit gate stays closed.
   button.disabled = true;
   button.textContent = "DEPOSITS COMING SOON";
 });
-document.getElementById("marketDepositDraftTestButton")?.addEventListener("click", async () => {
-  const button = document.getElementById("marketDepositDraftTestButton");
-  const status = document.getElementById("marketDepositStatus");
-  button.disabled = true;
-  button.textContent = "CREATING TEST DRAFT...";
-  status.textContent = "Creating a staging-only deposit draft. No payment will be initiated.";
-  try {
-    const amount = String(document.getElementById("marketDepositAmount").value || "").trim();
-    if (!/^[0-9]+(?:\.[0-9]{1,8})?$/.test(amount) || Number(amount) < 1) throw new Error("Minimum test deposit amount is 1 USDT. Use up to 8 decimal places.");
-    const idempotencyKey = "draft_" + (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, "") : (Date.now().toString(36) + Math.random().toString(36).slice(2)));
-    const result = await marketplacePost("/deposit-draft", {amount, idempotency_key:idempotencyKey});
-    status.textContent = `${result.message || "Staging test draft created."} ID: ${result.deposit_id} · Status: ${result.status} · Amount: ${result.amount} USDT. No wallet funds were credited.`;
-    await loadMarketplaceDashboard();
-    status.textContent = `${result.message || "Staging test draft created."} ID: ${result.deposit_id} · Status: ${result.status} · Amount: ${result.amount} USDT. No FaucetPay payment was initiated and no wallet funds were credited.`;
-  } catch (error) {
-    status.textContent = error.message || "Unable to create staging test draft.";
-  } finally {
-    button.disabled = false;
-    button.textContent = "CREATE STAGING TEST DRAFT";
-  }
-});
-
 document.getElementById("marketDepositButton")?.addEventListener("click", async () => {
   const button = document.getElementById("marketDepositButton"), status = document.getElementById("marketDepositStatus");
   button.disabled = true; status.textContent = "Preparing secure FaucetPay checkout...";
@@ -3584,7 +3470,6 @@ document.getElementById("marketCampaignList")?.addEventListener("click", async e
     document.getElementById("marketDuration").value = campaign.duration_seconds || 30;
     marketCompletions.value = campaign.max_completions;
     document.getElementById("marketDisclosureAccepted").checked = Number(campaign.disclosure_accepted) === 1;
-    setMarketplaceBotVerification(false, "");
     updateMarketType(); updateMarketPricing();
     const saveButton = document.getElementById("marketCreateButton");
     saveButton.textContent = "SAVE DRAFT CHANGES";
@@ -3598,7 +3483,6 @@ document.getElementById("marketCampaignList")?.addEventListener("click", async e
 document.getElementById("marketCancelEditButton")?.addEventListener("click", () => resetMarketplaceCampaignForm());
 function resetMarketplaceCampaignForm() {
   marketplaceEditingCampaignId = null;
-  setMarketplaceBotVerification(false, "");
   const form = document.getElementById("marketCampaignForm");
   form.reset(); updateMarketType(); updateMarketPricing();
   document.getElementById("marketCreateButton").textContent = "CREATE CAMPAIGN DRAFT";
@@ -3634,20 +3518,8 @@ function renderMarketAdminCampaigns(rows) {
 }
 async function loadMarketAdminCampaigns() {
   marketAdminStatus.textContent="Loading campaigns...";
-  try {
-    const data=await marketplaceAdminPost("/admin/marketplace-campaigns",{status:document.getElementById("marketAdminStatusFilter").value});
-    const visibleCampaigns=(data.campaigns||[]).filter(campaign=>!["DRAFT","ACTIVE","REJECTED"].includes(String(campaign.status||"").toUpperCase()));
-    const activeCount=Number(data.active_campaign_count||0);
-    const activeCountElement=document.getElementById("marketAdminActiveCount");
-    if(activeCountElement) activeCountElement.textContent=`Active campaigns: ${activeCount}`;
-    renderMarketAdminCampaigns(visibleCampaigns);
-    marketAdminStatus.textContent=`Loaded ${visibleCampaigns.length} campaign(s).`;
-    marketAdminAuthorized=true; marketAdminEntry.hidden=false;
-  } catch(error) {
-    marketAdminStatus.textContent=error.message;
-    marketAdminList.innerHTML="";
-    marketAdminAuthorized=false;
-  }
+  try { const data=await marketplaceAdminPost("/admin/marketplace-campaigns",{status:document.getElementById("marketAdminStatusFilter").value}); const visibleCampaigns=(data.campaigns||[]).filter(campaign=>String(campaign.status||"").toUpperCase()!=="DRAFT"); renderMarketAdminCampaigns(visibleCampaigns); marketAdminStatus.textContent=`Loaded ${visibleCampaigns.length} campaign(s).`; marketAdminAuthorized=true; marketAdminEntry.hidden=false; }
+  catch(error) { marketAdminStatus.textContent=error.message; marketAdminList.innerHTML=""; marketAdminAuthorized=false; }
 }
 async function probeMarketAdminAccess() {
   try { await marketplaceAdminPost("/admin/marketplace-campaigns",{status:"PENDING_REVIEW"}); marketAdminAuthorized=true; marketAdminEntry.hidden=false; }
@@ -3666,61 +3538,6 @@ marketAdminList?.addEventListener("click",async event=>{
   try { await marketplaceAdminPost("/admin/marketplace-campaign-review",{campaign_id:id,action,note}); marketAdminStatus.textContent=action==="APPROVE"?"Campaign approved and activated.":"Campaign rejected; reserved funds released."; await loadMarketAdminCampaigns(); await loadMarketplaceDashboard(); }
   catch(error){marketAdminStatus.textContent=error.message;button.disabled=false;}
 });
-document.getElementById("marketDepositIdempotencyTestButton")?.addEventListener("click",async event=>{
-  const button=event.currentTarget;
-  const output=document.getElementById("marketDepositIdempotencyTestResult");
-  if(!window.confirm("Run isolated staging deposit idempotency tests? No live deposits or wallets will be changed.")) return;
-  button.disabled=true; button.textContent="RUNNING TESTS...";
-  output.textContent="Running replay, amount-conflict, and concurrent duplicate tests...";
-  try {
-    const result=await marketplaceAdminPost("/admin/marketplace-deposit-idempotency-test",{});
-    const lines=(result.results||[]).map(item=>`${item.result}: ${item.test}`).join(" · ");
-    output.textContent=`${result.passed}/${result.total} tests passed. ${lines} No FaucetPay request was made; live marketplace tables were not touched.`;
-    marketAdminStatus.textContent=result.ok?"Deposit idempotency tests passed.":"One or more deposit idempotency tests failed. Review the test details.";
-  } catch(error) {
-    output.textContent=error.message||"Unable to run deposit idempotency tests.";
-  } finally {
-    button.disabled=false; button.textContent="RUN DEPOSIT IDEMPOTENCY TESTS";
-  }
-});
-
-
-document.getElementById("marketFaucetPayCheckoutTestButton")?.addEventListener("click",async event=>{
-  const button=event.currentTarget;
-  const output=document.getElementById("marketFaucetPayCheckoutTestResult");
-  if(!window.confirm("Run the isolated FaucetPay checkout parameter tests? This uses synthetic data only. No FaucetPay request, real deposit, wallet credit, or live marketplace table change will occur.")) return;
-  button.disabled=true; button.textContent="RUNNING CHECKOUT TESTS...";
-  output.textContent="Checking checkout endpoint, merchant, USDT formatting, deposit reference, and staging return URLs...";
-  try {
-    const result=await marketplaceAdminPost("/admin/marketplace-faucetpay-checkout-test",{});
-    const lines=(result.results||[]).map(item=>`${item.result}: ${item.test}`).join(" · ");
-    output.textContent=`${result.passed}/${result.total} tests passed. ${lines} FaucetPay contacted: no. Live marketplace tables touched: no. Deposit created: no. Wallet credited: no.`;
-    marketAdminStatus.textContent=result.ok?"FaucetPay checkout parameter tests passed.":"One or more checkout parameter tests failed. Review the results before proceeding.";
-  } catch(error) {
-    output.textContent=error.message||"Unable to run FaucetPay checkout parameter tests.";
-  } finally {
-    button.disabled=false; button.textContent="RUN FAUCETPAY CHECKOUT TESTS";
-  }
-});
-
-document.getElementById("marketFaucetPayCallbackTestButton")?.addEventListener("click",async event=>{
-  const button=event.currentTarget;
-  const output=document.getElementById("marketFaucetPayCallbackTestResult");
-  if(!window.confirm("Run the isolated FaucetPay callback verification tests? These use mocked provider responses only. No real payment, FaucetPay request, or live wallet credit will occur.")) return;
-  button.disabled=true; button.textContent="RUNNING CALLBACK TESTS...";
-  output.textContent="Testing payment verification, USDT amount matching, underpayment, overpayment, callback replay, and failure handling...";
-  try {
-    const result=await marketplaceAdminPost("/admin/marketplace-faucetpay-callback-test",{});
-    const lines=(result.results||[]).map(item=>`${item.result}: ${item.test}`).join(" · ");
-    output.textContent=`${result.passed}/${result.total} tests passed. ${lines} FaucetPay contacted: no. Live marketplace tables touched: no.`;
-    marketAdminStatus.textContent=result.ok?"FaucetPay callback tests passed.":"One or more callback tests failed. Review the results before proceeding.";
-  } catch(error) {
-    output.textContent=error.message||"Unable to run FaucetPay callback tests.";
-  } finally {
-    button.disabled=false; button.textContent="RUN FAUCETPAY CALLBACK TESTS";
-  }
-});
-
 document.getElementById("marketAdminConfirmSettings")?.addEventListener("click",async event=>{
   const button=event.currentTarget; if(!window.confirm("Confirm the existing fixed 50% platform / 50% user reward split and write an admin audit entry?"))return;
   button.disabled=true; try {const data=await marketplaceAdminPost("/admin/marketplace-settings",{commission_bps:5000});marketAdminStatus.textContent=`Pricing confirmed: ${data.platform_share_percent}% platform / ${data.user_reward_share_percent}% user reward.`;}catch(error){marketAdminStatus.textContent=error.message;}finally{button.disabled=false;}
