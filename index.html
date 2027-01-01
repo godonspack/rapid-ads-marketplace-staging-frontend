@@ -1033,6 +1033,12 @@ main[hidden] {
         <div id="marketDepositIdempotencyTestResult" class="form-status" role="status" aria-live="polite">Ready to run the isolated staging test.</div>
       </section>
       <section class="email-card" style="margin:12px 0;padding:14px">
+        <h3>🧪 FaucetPay checkout parameter tests</h3>
+        <p class="email-description">Admin-only staging test of the shared checkout payload builder. Verifies the merchant, USDT amount formatting, checkout method, unique deposit reference, and staging callback/success/cancel URLs. It does not contact FaucetPay, create a deposit, credit a wallet, or touch live marketplace tables.</p>
+        <button class="main-button" id="marketFaucetPayCheckoutTestButton" type="button">RUN FAUCETPAY CHECKOUT TESTS</button>
+        <div id="marketFaucetPayCheckoutTestResult" class="form-status" role="status" aria-live="polite">Ready to run the isolated checkout parameter tests.</div>
+      </section>
+      <section class="email-card" style="margin:12px 0;padding:14px">
         <h3>🧪 FaucetPay callback verification tests</h3>
         <p class="email-description">Admin-only staging test of the real callback processor using a mocked FaucetPay verification response and isolated test tables. Covers valid verification, merchant/currency mismatch, USDT amount mismatch, underpayment, overpayment settlement credit, callback replay, and failure safety. It never contacts FaucetPay and never touches live advertiser deposits, wallets, or ledger rows.</p>
         <button class="main-button" id="marketFaucetPayCallbackTestButton" type="button">RUN FAUCETPAY CALLBACK TESTS</button>
@@ -3678,6 +3684,24 @@ document.getElementById("marketDepositIdempotencyTestButton")?.addEventListener(
   }
 });
 
+
+document.getElementById("marketFaucetPayCheckoutTestButton")?.addEventListener("click",async event=>{
+  const button=event.currentTarget;
+  const output=document.getElementById("marketFaucetPayCheckoutTestResult");
+  if(!window.confirm("Run the isolated FaucetPay checkout parameter tests? This uses synthetic data only. No FaucetPay request, real deposit, wallet credit, or live marketplace table change will occur.")) return;
+  button.disabled=true; button.textContent="RUNNING CHECKOUT TESTS...";
+  output.textContent="Checking checkout endpoint, merchant, USDT formatting, deposit reference, and staging return URLs...";
+  try {
+    const result=await marketplaceAdminPost("/admin/marketplace-faucetpay-checkout-test",{});
+    const lines=(result.results||[]).map(item=>`${item.result}: ${item.test}`).join(" · ");
+    output.textContent=`${result.passed}/${result.total} tests passed. ${lines} FaucetPay contacted: no. Live marketplace tables touched: no. Deposit created: no. Wallet credited: no.`;
+    marketAdminStatus.textContent=result.ok?"FaucetPay checkout parameter tests passed.":"One or more checkout parameter tests failed. Review the results before proceeding.";
+  } catch(error) {
+    output.textContent=error.message||"Unable to run FaucetPay checkout parameter tests.";
+  } finally {
+    button.disabled=false; button.textContent="RUN FAUCETPAY CHECKOUT TESTS";
+  }
+});
 
 document.getElementById("marketFaucetPayCallbackTestButton")?.addEventListener("click",async event=>{
   const button=event.currentTarget;
