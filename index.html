@@ -1005,8 +1005,10 @@ main[hidden] {
             <span>I understand and accept that paying less than the required amount may result in permanent loss of my cryptocurrency.</span>
           </label>
         </div>
-        <button class="main-button" id="marketDepositButton" type="button" disabled>DEPOSITS COMING SOON</button>
-        <div id="marketDepositStatus" class="form-status" role="status">Deposits will become available after the production Marketplace payment backend is deployed and verified.</div>
+        <button class="main-button" id="marketDepositDraftTestButton" type="button">CREATE STAGING TEST DRAFT</button>
+        <p class="email-description">STAGING TEST ONLY: creates a database draft record. It does not open FaucetPay, process a payment, or credit your wallet.</p>
+        <button class="main-button" id="marketDepositButton" type="button" disabled>LIVE DEPOSITS DISABLED</button>
+        <div id="marketDepositStatus" class="form-status" role="status">Staging test drafts are available. Live FaucetPay deposits remain disabled during verification.</div>
         <div id="marketDepositHistory"></div>
       </section>
       <div id="marketCampaignList"></div>
@@ -3279,7 +3281,7 @@ if (dailyBonusButton && dailyBonusStatus) {
 
 
 /* TELEGRAM ADVERTISING MARKETPLACE — advertiser-facing Phase 1 UI */
-// Production Marketplace API; deploy the matching Marketplace routes before enabling this UI.
+// STAGING Marketplace API. Keep this frontend isolated from production.
 const MARKETPLACE_API = "https://rapid-ads-marketplace-staging.godwinjohn451.workers.dev/marketplace";
 const marketNavButton = document.getElementById("marketplaceNavButton");
 const marketType = document.getElementById("marketType");
@@ -3291,6 +3293,17 @@ let marketplaceAdvertiserReady = false;
 let marketplaceEditingCampaignId = null;
 let marketplaceDestinationBotVerified = false;
 let marketplaceVerifiedDestinationUrl = "";
+const marketplaceDepositReturn = (() => {
+  const params = new URLSearchParams(window.location.search);
+  const result = params.get("marketplace_deposit");
+  if (result === "success" || result === "cancel") {
+    params.delete("marketplace_deposit");
+    const query = params.toString();
+    history.replaceState({}, "", window.location.pathname + (query ? "?" + query : "") + window.location.hash);
+    return result;
+  }
+  return null;
+})();
 function marketUsd(units) { return (Number(units || 0) / 100000000).toFixed(8) + " USDT"; }
 function marketEscape(value) { return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[ch])); }
 async function marketplacePost(path, payload={}) {
@@ -3325,12 +3338,20 @@ function setMarketplaceBotVerification(verified, url) {
 function renderMarketplaceDashboard(data) {
   const wallet = data.wallet || {};
   const depositButton = document.getElementById("marketDepositButton");
-  if (depositButton) { depositButton.disabled = true; depositButton.textContent = "DEPOSITS COMING SOON"; }
+  if (depositButton) { depositButton.disabled = true; depositButton.textContent = "LIVE DEPOSITS DISABLED"; }
+  const testDraftButton = document.getElementById("marketDepositDraftTestButton");
+  if (testDraftButton) { testDraftButton.disabled = false; testDraftButton.textContent = "CREATE STAGING TEST DRAFT"; }
   const history = document.getElementById("marketDepositHistory");
   if (history) { const rows = data.deposits || []; history.innerHTML = rows.length ? `<h4>Recent deposits</h4>` + rows.map(d => `<div class="email-description">${marketEscape(marketUsd(d.amount_units))} · <b>${marketEscape(d.status)}</b> · ${new Date(Number(d.created_at)*1000).toLocaleString()}</div>`).join("") : `<p class="email-description">No deposits yet.</p>`; }
   document.getElementById("marketWalletSummary").innerHTML = `<div class="network-details"><div class="detail">Available balance<strong>${marketUsd(wallet.available_units)}</strong></div><div class="detail">Reserved balance<strong>${marketUsd(wallet.reserved_units)}</strong></div></div>`;
   const list = document.getElementById("marketCampaignList");
   const campaigns = data.campaigns || [];
+  if (marketplaceDepositReturn) {
+    const depositStatus = document.getElementById("marketDepositStatus");
+    if (depositStatus) depositStatus.textContent = marketplaceDepositReturn === "success"
+      ? "You returned from FaucetPay's success page. This page does not itself confirm payment; refresh the dashboard to view the verified deposit status."
+      : "FaucetPay checkout was cancelled or closed. No deposit is confirmed. You can review your deposit history below.";
+  }
   list.innerHTML = campaigns.length ? campaigns.map(c => `<div class="market-campaign-row"><strong>${marketEscape(c.title)}</strong><div class="email-description">${marketEscape(c.campaign_type)} · ${Number(c.max_completions)} completions · ${marketUsd(c.budget_units)} · <b>${marketEscape(c.status)}</b></div>${c.review_note ? `<div class="email-description">Review note: ${marketEscape(c.review_note)}</div>` : ""}${c.status === "DRAFT" ? `<button type="button" class="market-edit-button" data-market-edit="${marketEscape(c.id)}">✎ EDIT DRAFT</button><button type="button" class="market-edit-button" data-market-delete="${marketEscape(c.id)}">DELETE DRAFT</button>${Number(wallet.available_units||0) >= Number(c.budget_units||0) ? `<button type="button" class="market-edit-button" data-market-submit="${marketEscape(c.id)}">↗ SUBMIT FOR ADMIN REVIEW</button>` : `<div class="email-description">Deposit ${marketUsd(Math.max(0,Number(c.budget_units||0)-Number(wallet.available_units||0)))} more to fund this campaign. Submission will reserve the full ${marketUsd(c.budget_units)} budget.</div>`}` : ["REJECTED"].includes(c.status) ? `<button type="button" class="market-edit-button" data-market-delete="${marketEscape(c.id)}">DELETE CAMPAIGN</button>` : ["ACTIVE","PAUSED","COMPLETED"].includes(c.status) ? `<button type="button" class="market-edit-button" data-market-topup="${marketEscape(c.id)}">＋ ADD FUNDS</button><div class="email-description">Add funds at ${marketUsd(200000)} per additional completion. Duration surcharge is not charged again.</div>` : `<div class="email-description">This campaign has no advertiser actions available.</div>`}</div>`).join("") : `<p class="email-description">No campaigns yet.</p>`;
 }
 async function loadMarketplaceDashboard() {
@@ -3436,10 +3457,32 @@ document.getElementById("marketCampaignForm")?.addEventListener("submit", async 
 document.getElementById("marketDepositWarningAccepted")?.addEventListener("change", event => {
   const button = document.getElementById("marketDepositButton");
   if (!button) return;
-  // The checkbox is required, but the independent production deposit gate stays closed.
+  // The warning acknowledgement does not enable live deposits; the live-payment gate stays closed.
   button.disabled = true;
   button.textContent = "DEPOSITS COMING SOON";
 });
+document.getElementById("marketDepositDraftTestButton")?.addEventListener("click", async () => {
+  const button = document.getElementById("marketDepositDraftTestButton");
+  const status = document.getElementById("marketDepositStatus");
+  button.disabled = true;
+  button.textContent = "CREATING TEST DRAFT...";
+  status.textContent = "Creating a staging-only deposit draft. No payment will be initiated.";
+  try {
+    const amount = String(document.getElementById("marketDepositAmount").value || "").trim();
+    if (!/^[0-9]+(?:\.[0-9]{1,8})?$/.test(amount) || Number(amount) < 1) throw new Error("Minimum test deposit amount is 1 USDT. Use up to 8 decimal places.");
+    const idempotencyKey = "draft_" + (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, "") : (Date.now().toString(36) + Math.random().toString(36).slice(2)));
+    const result = await marketplacePost("/deposit-draft", {amount, idempotency_key:idempotencyKey});
+    status.textContent = `${result.message || "Staging test draft created."} ID: ${result.deposit_id} · Status: ${result.status} · Amount: ${result.amount} USDT. No wallet funds were credited.`;
+    await loadMarketplaceDashboard();
+    status.textContent = `${result.message || "Staging test draft created."} ID: ${result.deposit_id} · Status: ${result.status} · Amount: ${result.amount} USDT. No FaucetPay payment was initiated and no wallet funds were credited.`;
+  } catch (error) {
+    status.textContent = error.message || "Unable to create staging test draft.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "CREATE STAGING TEST DRAFT";
+  }
+});
+
 document.getElementById("marketDepositButton")?.addEventListener("click", async () => {
   const button = document.getElementById("marketDepositButton"), status = document.getElementById("marketDepositStatus");
   button.disabled = true; status.textContent = "Preparing secure FaucetPay checkout...";
